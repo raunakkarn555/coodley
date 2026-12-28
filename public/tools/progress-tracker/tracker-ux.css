@@ -23,7 +23,7 @@
   #cb-pill{bottom:calc(74px + env(safe-area-inset-bottom,0px))!important}
   /* Coodley AI sits above the bottom menu and the sync pill. */
   .cai:not(.cai-open){bottom:calc(122px + env(safe-area-inset-bottom,0px));z-index:8998}
-  body:has(.cai) footer{padding-bottom:calc(124px + env(safe-area-inset-bottom,0px))}
+  body:has(.cai) footer{padding-bottom:calc(144px + env(safe-area-inset-bottom,0px))}
   /* Stopwatch: ring above the controls instead of squeezing them beside it. */
   #sec-timer div:has(> div > svg #sw-ring-fill){grid-template-columns:minmax(0,1fr)!important}
 }
@@ -57,3 +57,17 @@
 #sec-faq .faq-item.open .faq-a .fw { animation: faqBlur .3s both; }
 @keyframes faqBlur { from { opacity: 0; filter: blur(8px); } to { opacity: 1; filter: blur(0); } }
 @media (prefers-reduced-motion: reduce) { #sec-faq .faq-item.open .faq-a .fw { animation: none; } }
+
+/* Small phones: stop wide rows and grids from scrolling the page sideways. */
+@media (max-width:480px){
+  [style*="1fr 120px auto"]{grid-template-columns:minmax(0,1fr) 56px auto!important;gap:8px!important}
+  .reminder-row{flex-wrap:wrap}
+  .analytics-grid,[style*="minmax(300px"]{grid-template-columns:minmax(0,1fr)!important}
+  [style*="grid-template-columns:1fr 1fr;gap:20px"]{grid-template-columns:minmax(0,1fr)!important}
+  .analytics-card,.timer-card{min-width:0}
+}
+@media (max-width:340px){
+  .analytics-card canvas{max-width:100%!important}
+  .analytics-card,.timer-card{padding:18px 12px!important}
+  #sec-timer [style*="1fr 1fr"],.analytics-card>div{grid-template-columns:minmax(0,1fr)!important;min-width:0;max-width:100%}
+}

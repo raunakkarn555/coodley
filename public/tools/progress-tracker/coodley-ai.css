@@ -21,7 +21,10 @@ body:has(.cai) footer { padding-bottom: calc(96px + env(safe-area-inset-bottom, 
 .cai-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
 .cai .cai-card { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 12px; border: 1px solid var(--border2); border-radius: 16px; background: var(--bg); color: var(--text); text-align: left; transition: border-color .2s; }
 .cai .cai-card:hover { border-color: var(--accent); }
-.cai-card i { font-style: normal; font-size: 1.3rem; }
+.cai-card svg { width: 22px; height: 22px; color: var(--accent); }
+.cai-logo svg, .cai-fab svg, .cai-top svg { width: 20px; height: 20px; }
+.cai-head button svg { width: 16px; height: 16px; vertical-align: middle; }
+.cai-msg a svg { width: 14px; height: 14px; vertical-align: -0.18em; }
 .cai-card b { font-size: .85rem; }
 .cai-card small { font-size: .72rem; line-height: 1.4; color: var(--text2, var(--muted2)); }
 .cai-msg { width: fit-content; max-width: 90%; margin: 0 0 10px; padding: 10px 12px; border-radius: 16px 16px 16px 4px; background: var(--bg); border: 1px solid var(--border); white-space: pre-wrap; overflow-wrap: anywhere; font-size: .9rem; line-height: 1.6; }

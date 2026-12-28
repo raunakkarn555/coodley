@@ -3,14 +3,15 @@ import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../lib/api';
 import { findPages } from '../../config/sitePages';
+import Icon from './Icon';
 import '../../styles/coodley-ai.css';
 
 // [icon, title, hint, question]
 const IDEAS = [
-  ['💡', 'Doubt poochho', 'Closure kya hota hai?', 'What is a closure?'],
-  ['🗄️', 'SQL samjho', 'JOIN example ke saath', 'SQL JOIN samjhao'],
-  ['🗓️', 'Study plan', 'Roz kya padhna hai', 'Make me a study plan'],
-  ['📚', 'Courses', 'Konsa course lun?', 'Which course should I start with?'],
+  ['lightbulb', 'Doubt poochho', 'Closure kya hota hai?', 'What is a closure?'],
+  ['database', 'SQL samjho', 'JOIN example ke saath', 'SQL JOIN samjhao'],
+  ['calendar', 'Study plan', 'Roz kya padhna hai', 'Make me a study plan'],
+  ['book', 'Courses', 'Konsa course lun?', 'Which course should I start with?'],
 ];
 const STOP = new Set(['what', 'is', 'the', 'how', 'to', 'me', 'my', 'kya', 'hai', 'samjhao', 'make', 'a', 'an', 'of', 'in', 'hain', 'are', 'course', 'courses', 'coodley', 'about']);
 let topics;
@@ -99,19 +100,19 @@ export default function CoodleyAI() {
       {open && (
         <div className="cai-box" role="dialog" aria-label="Coodley AI">
           <div className="cai-head">
-            <span className="cai-logo" aria-hidden="true">✦</span>
+            <span className="cai-logo"><Icon name="sparkles" size={20} /></span>
             <b className="cai-title">Coodley AI<small>Aapka study helper</small></b>
             {chat.length > 0 && <button type="button" onClick={() => setChat([])}>New chat</button>}
-            <button type="button" aria-label="Close chat" onClick={() => setOpen(false)}>✕</button>
+            <button type="button" aria-label="Close chat" onClick={() => setOpen(false)}><Icon name="x" size={16} /></button>
           </div>
           <div className="cai-body" aria-live="polite">
             {!chat.length && (
               <>
-                <p className="cai-hello">Namaste! 👋 Kya help chahiye? Card tap karo ya neeche likho.</p>
+                <p className="cai-hello">Namaste! Kya help chahiye? Card tap karo ya neeche likho.</p>
                 <div className="cai-cards">
                   {IDEAS.map(([icon, title, hint, q]) => (
                     <button type="button" className="cai-card" key={title} onClick={() => send(q)}>
-                      <i aria-hidden="true">{icon}</i><b>{title}</b><small>{hint}</small>
+                      <Icon name={icon} size={22} /><b>{title}</b><small>{hint}</small>
                     </button>
                   ))}
                 </div>
@@ -120,7 +121,7 @@ export default function CoodleyAI() {
             {chat.map((m, i) => (
               <div key={i} className={`cai-msg ${m.role === 'user' ? 'cai-me' : ''}`}>
                 {m.content}
-                {m.links?.map((l) => <a key={l.url + l.title} href={l.url}>📘 {l.title}</a>)}
+                {m.links?.map((l) => <a key={l.url + l.title} href={l.url}><Icon name="book" inline /> {l.title}</a>)}
               </div>
             ))}
             {busy && <p className="cai-msg cai-typing">Thinking…</p>}
@@ -136,10 +137,10 @@ export default function CoodleyAI() {
       )}
       <div className="cai-dock">
         {scrolled && !open && (
-          <button type="button" className="cai-top" aria-label="Back to top" title="Back to top" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>↑</button>
+          <button type="button" className="cai-top" aria-label="Back to top" title="Back to top" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}><Icon name="chevronsUp" size={20} /></button>
         )}
         <button type="button" className="cai-fab" aria-label="Coodley AI" aria-expanded={open} onClick={() => setOpen(!open)}>
-          <span aria-hidden="true">✦</span><span className="cai-label">Coodley AI</span>
+          <Icon name="sparkles" size={20} /><span className="cai-label">Coodley AI</span>
         </button>
       </div>
     </div>

@@ -2,24 +2,25 @@
 (function () {
   'use strict';
   var IDEAS = [
-    ['💡', 'Doubt poochho', 'Closure kya hota hai?', 'What is a closure?'],
-    ['🗄️', 'SQL samjho', 'JOIN example ke saath', 'SQL JOIN samjhao'],
-    ['🗓️', 'Study plan', 'Roz kya padhna hai', 'Make me a study plan'],
-    ['📈', 'Revision', 'Yaad kaise rakhein', 'How should I revise what I have learned?']
+    ['lightbulb', 'Doubt poochho', 'Closure kya hota hai?', 'What is a closure?'],
+    ['database', 'SQL samjho', 'JOIN example ke saath', 'SQL JOIN samjhao'],
+    ['calendar', 'Study plan', 'Roz kya padhna hai', 'Make me a study plan'],
+    ['trendingUp', 'Revision', 'Yaad kaise rakhein', 'How should I revise what I have learned?']
   ];
   var STOP = /^(what|is|the|how|to|me|my|kya|hai|samjhao|make|an|of|in|hain|are|course|courses|coodley|about)$/;
+  function ic(n) { return '<svg class="ico" aria-hidden="true"><use href="#i-' + n + '"/></svg>'; }
   var root = document.createElement('div');
   root.className = 'cai';
   root.innerHTML =
     '<div class="cai-box" role="dialog" aria-label="Coodley AI" hidden>' +
-      '<div class="cai-head"><span class="cai-logo" aria-hidden="true">✦</span><b class="cai-title">Coodley AI<small>Aapka study helper</small></b>' +
-        '<button type="button" data-a="new">New chat</button><button type="button" data-a="close" aria-label="Close chat">✕</button></div>' +
+      '<div class="cai-head"><span class="cai-logo">' + ic('sparkles') + '</span><b class="cai-title">Coodley AI<small>Aapka study helper</small></b>' +
+        '<button type="button" data-a="new">New chat</button><button type="button" data-a="close" aria-label="Close chat">' + ic('x') + '</button></div>' +
       '<div class="cai-body" aria-live="polite"></div>' +
       '<form class="cai-form"><input maxlength="1000" placeholder="Apna doubt likho…" aria-label="Your question"><button type="submit">Send</button></form>' +
       '<p class="cai-fine">AI can be wrong. Do not share personal details.</p>' +
     '</div>' +
-    '<div class="cai-dock"><button type="button" class="cai-top" aria-label="Back to top" title="Back to top" hidden>↑</button>' +
-      '<button type="button" class="cai-fab" aria-label="Coodley AI" aria-expanded="false"><span aria-hidden="true">✦</span><span class="cai-label">Coodley AI</span></button></div>';
+    '<div class="cai-dock"><button type="button" class="cai-top" aria-label="Back to top" title="Back to top" hidden>' + ic('chevronsUp') + '</button>' +
+      '<button type="button" class="cai-fab" aria-label="Coodley AI" aria-expanded="false">' + ic('sparkles') + '<span class="cai-label">Coodley AI</span></button></div>';
   document.body.appendChild(root);
   var $ = function (s) { return root.querySelector(s); };
   var box = $('.cai-box'), body = $('.cai-body'), input = $('input'), fab = $('.cai-fab'), top = $('.cai-top');
@@ -28,19 +29,19 @@
   function node(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; }
   function bubble(mine, text, links) {
     var m = node('div', 'cai-msg' + (mine ? ' cai-me' : ''), text);
-    (links || []).forEach(function (l) { var a = node('a', '', '📘 ' + l.title); a.href = l.url; m.appendChild(a); });
+    (links || []).forEach(function (l) { var a = node('a'); a.href = l.url; a.innerHTML = ic('book') + ' '; a.append(l.title); m.appendChild(a); });
     body.appendChild(m);
     m.scrollIntoView({ block: 'nearest' });
     return m;
   }
   function welcome() {
     chat = []; session++; busy = false; body.textContent = '';
-    body.appendChild(node('p', 'cai-hello', 'Namaste! 👋 Kya help chahiye? Card tap karo ya neeche likho.'));
+    body.appendChild(node('p', 'cai-hello', 'Namaste! Kya help chahiye? Card tap karo ya neeche likho.'));
     var cards = node('div', 'cai-cards');
     IDEAS.forEach(function (i) {
       var b = node('button', 'cai-card'); b.type = 'button';
-      var icon = node('i', '', i[0]); icon.setAttribute('aria-hidden', 'true');
-      b.append(icon, node('b', '', i[1]), node('small', '', i[2]));
+      b.innerHTML = ic(i[0]);
+      b.append(node('b', '', i[1]), node('small', '', i[2]));
       b.onclick = function () { send(i[3]); };
       cards.appendChild(b);
     });
