@@ -13,13 +13,18 @@ import { faqPageLd } from '../../lib/jsonLd';
 
 import CloudPrice from '../../components/billing/CloudPrice';
 import '../../styles/support.css';
+import { CASHFREE_ENABLED, UPI_REQUEST_TEXT } from '../../config/support';
+import { CONTACT_EMAIL } from '../../config/navigation';
+
+const UPI_LINK = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('UPI ID for supporting Coodley')}&body=${encodeURIComponent(UPI_REQUEST_TEXT)}`;
+const UPI_STEPS = [['Ask for the UPI ID', 'Send us the ready email.'], ['Get our reply', 'We share the UPI ID with you.'], ['Pay any amount', 'Use any UPI app you like.']];
 
 const PRESETS = [20, 50, 100, 500];
 const PRESET_NAMES = { 20: 'Chai', 50: 'Snack', 100: 'Lunch', 500: 'Big thanks' };
 const STEPS = [['Pick an amount', 'Choose one or type your own.'], ['Pay on Cashfree', 'UPI, cards or netbanking.'], ['Get confirmation', 'We verify the order and say thank you.']];
 const MODE = import.meta.env.VITE_CASHFREE_MODE || 'sandbox';
 
-const FAQS = [
+const ALL_FAQS = [
   { question: 'Will Coodley ever have ads?', answer: 'There are no ads now. As long as donations and the Orbit plan cover running costs, ads will not appear. If funds fall short as load grows, ads may be added as a last resort, with no popups, autoplay or mid-lesson ads, and this page and the Privacy and Cookie policies will be updated first.' },
   { question: 'Does Coodley have ads?', answer: 'No. There are no ads, and reading is completely free with a free account. Donating does not remove any ads because there are none to remove.' },
   { question: 'Do I get anything extra for donating?', answer: 'No. Donations are voluntary and do not buy any feature. All lessons and reading material are the same for everyone. Sync across devices comes from the separate Orbit plan, not from donating.' },
@@ -29,6 +34,13 @@ const FAQS = [
   { question: 'Money was deducted but the payment is not confirmed?', answer: 'Wait a few minutes; the page verifies the order itself. If it still does not show, write to us on the Contact page with your order ID.' },
   { question: 'Do you provide a tax receipt or 80G?', answer: 'We do not claim any tax benefit. If you need an invoice or receipt, ask on the Contact page.' },
 ];
+
+const FAQS = CASHFREE_ENABLED
+  ? ALL_FAQS
+  : [
+      ...ALL_FAQS.filter((f) => !/payment|mobile number|Money was deducted/i.test(f.question)),
+      { question: 'How do I pay?', answer: `Online checkout is not available yet. Ask for the UPI ID by email at ${CONTACT_EMAIL}, then pay from any UPI app. Never share your UPI PIN or OTP with anyone.` },
+    ];
 
 const USES = [
   ['server', 'Hosting and database', 'The cost of the servers that run the site, tracker sync and login.'],
@@ -156,7 +168,17 @@ export default function Donate() {
           </div>
 
           <div className="donate-box dn-box" id="give">
-            {thanks ? (
+            {!CASHFREE_ENABLED ? (
+              <div style={{ textAlign: 'center' }}>
+                <h3 className="dn-box-h">Support Coodley with UPI</h3>
+                <p style={{ color: 'var(--text2)', marginBottom: '18px' }}>Online payment is not set up yet. Email us and we will send you our UPI ID. Any amount helps.</p>
+                <a href={UPI_LINK} className="btn-primary" style={{ width: '100%', justifyContent: 'center' }}>
+                  Ask for UPI ID by email
+                </a>
+                <p style={{ color: 'var(--text2)', fontSize: '.84rem', marginTop: '12px', overflowWrap: 'anywhere' }}>Or write to <strong>{CONTACT_EMAIL}</strong></p>
+                <p style={{ color: 'var(--text3)', fontSize: '.76rem', marginTop: '12px' }}>We will never ask for your UPI PIN or OTP. Donations are voluntary and do not buy any feature.</p>
+              </div>
+            ) : thanks ? (
               <div style={{ textAlign: 'center' }}>
                 <p style={{ fontSize: '2.2rem', marginBottom: '8px' }}><Icon name="heartFill" size={36} color="#a87cf5" /></p>
                 <h3 style={{ fontFamily: 'var(--font-head)', marginBottom: '8px' }}>Thank you!</h3>
@@ -228,7 +250,7 @@ export default function Donate() {
         </section>
 
         <ol className="dn-steps" aria-label="How it works">
-          {STEPS.map(([t, d]) => <li key={t}><b>{t}</b><span>{d}</span></li>)}
+          {(CASHFREE_ENABLED ? STEPS : UPI_STEPS).map(([t, d]) => <li key={t}><b>{t}</b><span>{d}</span></li>)}
         </ol>
 
         <SupportNote variant="full" />

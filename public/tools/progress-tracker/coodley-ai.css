@@ -1,0 +1,49 @@
+/* Coodley AI + back to top. Also copied to the Progress Tracker by scripts/sync-static-shell.js. */
+.cai { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 900; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; color: var(--text); }
+.cai button, .cai input { font: inherit; }
+.cai button { cursor: pointer; }
+.cai [hidden] { display: none !important; }
+.cai :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* Keeps the last footer links clear of the floating buttons. */
+body:has(.cai) footer { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+.cai-dock { display: flex; align-items: center; gap: 10px; }
+.cai-top { width: 48px; height: 48px; flex: none; border: 1px solid var(--border2); border-radius: 50%; background: var(--bg2); color: var(--accent); font-size: 1.2rem !important; box-shadow: 0 8px 24px rgba(0,0,0,.3); }
+.cai-fab { display: flex; align-items: center; justify-content: center; gap: 8px; height: 52px; padding: 0 20px; border: 0; border-radius: 99px; font-weight: 700; color: #07090f; background: var(--accent); box-shadow: 0 10px 30px rgba(0,0,0,.35); transition: transform .2s; }
+.cai-fab:hover { transform: translateY(-2px); }
+.cai-box { display: flex; flex-direction: column; width: min(390px, calc(100vw - 32px)); height: min(560px, calc(100vh - 110px)); background: var(--bg2); border: 1px solid var(--border2); border-radius: 22px; overflow: hidden; box-shadow: 0 24px 70px rgba(0,0,0,.45); animation: caiUp .25s ease; }
+.cai-head { display: flex; gap: 10px; align-items: center; padding: 12px 14px; border-bottom: 1px solid var(--border); }
+.cai-logo { display: grid; place-items: center; width: 38px; height: 38px; flex: none; border-radius: 12px; background: var(--accent); color: #07090f; font-size: 1.1rem; }
+.cai-title { margin-right: auto; line-height: 1.3; }
+.cai-title small { display: block; font-size: .72rem; color: var(--text2, var(--muted2)); }
+.cai-head button { min-height: 36px; min-width: 36px; padding: 0 10px; border: 1px solid var(--border); border-radius: 10px; background: none; color: var(--text); font-size: .8rem; }
+.cai-body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 14px; }
+.cai-hello { margin: 0 0 12px; font-size: .95rem; line-height: 1.6; }
+.cai-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
+.cai .cai-card { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 12px; border: 1px solid var(--border2); border-radius: 16px; background: var(--bg); color: var(--text); text-align: left; transition: border-color .2s; }
+.cai .cai-card:hover { border-color: var(--accent); }
+.cai-card i { font-style: normal; font-size: 1.3rem; }
+.cai-card b { font-size: .85rem; }
+.cai-card small { font-size: .72rem; line-height: 1.4; color: var(--text2, var(--muted2)); }
+.cai-msg { width: fit-content; max-width: 90%; margin: 0 0 10px; padding: 10px 12px; border-radius: 16px 16px 16px 4px; background: var(--bg); border: 1px solid var(--border); white-space: pre-wrap; overflow-wrap: anywhere; font-size: .9rem; line-height: 1.6; }
+.cai-me { margin-left: auto; border-radius: 16px 16px 4px 16px; background: var(--accent-dim); }
+.cai-msg a { display: block; margin-top: 8px; padding: 8px 10px; border: 1px solid var(--border2); border-radius: 10px; color: var(--accent); white-space: normal; text-decoration: none; }
+.cai-login { display: inline-block; padding: 9px 16px; border: 1px solid var(--accent); border-radius: 99px; color: var(--accent); font-size: .85rem; text-decoration: none; }
+.cai-typing { color: var(--text2, var(--muted2)); animation: caiBlink 1s infinite alternate; }
+.cai-form { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--border); }
+.cai-form input { flex: 1; min-width: 0; font-size: 16px; padding: 11px 14px; border-radius: 99px; border: 1px solid var(--border2); background: var(--bg); color: var(--text); }
+.cai-form button { border: 0; border-radius: 99px; padding: 0 18px; font-weight: 700; background: var(--accent); color: #07090f; }
+.cai-form button:disabled { opacity: .5; }
+.cai-fine { margin: 0; padding: 0 12px calc(8px + env(safe-area-inset-bottom, 0px)); font-size: .7rem; color: var(--text2, var(--muted2)); text-align: center; }
+@media (max-width: 600px) {
+  .cai { right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+  .cai-fab { width: 52px; padding: 0; }
+  .cai-label { display: none; }
+  .cai-top { width: 44px; height: 44px; }
+  .cai.cai-open { left: 0; right: 0; bottom: 0; z-index: 9500; }
+  .cai-open .cai-dock { display: none; }
+  .cai-box { width: 100%; height: min(640px, 88vh); height: min(640px, 88dvh); border-radius: 22px 22px 0 0; }
+}
+@media (max-width: 340px) { .cai-cards { grid-template-columns: 1fr; } }
+@keyframes caiUp { from { opacity: 0; transform: translateY(16px); } }
+@keyframes caiBlink { to { opacity: .4; } }
+@media (prefers-reduced-motion: reduce) { .cai * { animation: none !important; transition: none !important; } }

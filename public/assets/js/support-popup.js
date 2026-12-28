@@ -61,7 +61,7 @@
       '<h2 id="cdl-sp-t">Learned something from Coodley?</h2>' +
       '<p>Coodley is free and has no ads. If it helped you, a small contribution helps run the site. Or get the Orbit plan to sync your progress across devices.</p>' +
       '<div class="cdl-row">' +
-      '<a class="cdl-b cdl-1" href="/support/" data-act="1">How to donate</a>' +
+      '<a class="cdl-b cdl-1" href="/support/#give" data-act="1">Support with UPI</a>' +
       '<a class="cdl-b cdl-2" href="/dashboard/billing" data-act="1"><span>Orbit plan<small>Progress on all devices, subscription</small></span></a>' +
       '</div>' +
       '<button type="button" class="cdl-later">Not now, let me read</button>' +

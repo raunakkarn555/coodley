@@ -5,7 +5,13 @@ import { api } from '../../lib/api';
 import { findPages } from '../../config/sitePages';
 import '../../styles/coodley-ai.css';
 
-const IDEAS = ['What is a closure?', 'SQL JOIN samjhao', 'Make me a study plan'];
+// [icon, title, hint, question]
+const IDEAS = [
+  ['💡', 'Doubt poochho', 'Closure kya hota hai?', 'What is a closure?'],
+  ['🗄️', 'SQL samjho', 'JOIN example ke saath', 'SQL JOIN samjhao'],
+  ['🗓️', 'Study plan', 'Roz kya padhna hai', 'Make me a study plan'],
+  ['📚', 'Courses', 'Konsa course lun?', 'Which course should I start with?'],
+];
 const STOP = new Set(['what', 'is', 'the', 'how', 'to', 'me', 'my', 'kya', 'hai', 'samjhao', 'make', 'a', 'an', 'of', 'in', 'hain', 'are', 'course', 'courses', 'coodley', 'about']);
 let topics;
 
@@ -35,11 +41,19 @@ export default function CoodleyAI() {
   const [busy, setBusy] = useState(false);
   const [chat, setChat] = useState([]);
   const [limit, setLimit] = useState(null);
+  const [scrolled, setScrolled] = useState(false);
   const end = useRef(null);
   const input = useRef(null);
 
   useEffect(() => { end.current?.scrollIntoView({ block: 'nearest' }); }, [chat, busy]);
   useEffect(() => { if (open) input.current?.focus(); }, [open]);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 500);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [location.pathname]);
 
   // Limits reset at 00:00 UTC, the same day window the server uses.
   const limitKey = () => `${user?.uid}:${Math.floor(Date.now() / 86400000)}`;
@@ -81,19 +95,26 @@ export default function CoodleyAI() {
   };
 
   return (
-    <div className="cai" onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}>
+    <div className={`cai ${open ? 'cai-open' : ''}`} onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}>
       {open && (
         <div className="cai-box" role="dialog" aria-label="Coodley AI">
           <div className="cai-head">
-            <b>✦ Coodley AI</b>
-            <button type="button" onClick={() => setChat([])}>Clear</button>
+            <span className="cai-logo" aria-hidden="true">✦</span>
+            <b className="cai-title">Coodley AI<small>Aapka study helper</small></b>
+            {chat.length > 0 && <button type="button" onClick={() => setChat([])}>New chat</button>}
             <button type="button" aria-label="Close chat" onClick={() => setOpen(false)}>✕</button>
           </div>
           <div className="cai-body" aria-live="polite">
             {!chat.length && (
               <>
-                <p className="cai-msg">Namaste! Ask me a study doubt or anything about Coodley.</p>
-                {IDEAS.map((i) => <button type="button" className="cai-idea" key={i} onClick={() => send(i)}>{i}</button>)}
+                <p className="cai-hello">Namaste! 👋 Kya help chahiye? Card tap karo ya neeche likho.</p>
+                <div className="cai-cards">
+                  {IDEAS.map(([icon, title, hint, q]) => (
+                    <button type="button" className="cai-card" key={title} onClick={() => send(q)}>
+                      <i aria-hidden="true">{icon}</i><b>{title}</b><small>{hint}</small>
+                    </button>
+                  ))}
+                </div>
               </>
             )}
             {chat.map((m, i) => (
@@ -103,17 +124,24 @@ export default function CoodleyAI() {
               </div>
             ))}
             {busy && <p className="cai-msg cai-typing">Thinking…</p>}
-            {!user && <Link to="/login" state={{ from: location }} className="cai-idea">Log in</Link>}
+            {!user && <Link to="/login" state={{ from: location }} className="cai-login">Log in</Link>}
             <div ref={end} />
           </div>
           <form className="cai-form" onSubmit={(e) => { e.preventDefault(); send(text); }}>
-            <input ref={input} value={text} onChange={(e) => setText(e.target.value)} maxLength={1000} placeholder="Type your doubt" aria-label="Your question" />
+            <input ref={input} value={text} onChange={(e) => setText(e.target.value)} maxLength={1000} placeholder="Apna doubt likho…" aria-label="Your question" />
             <button type="submit" disabled={busy || !text.trim()}>Send</button>
           </form>
           <p className="cai-fine">AI can be wrong. Do not share personal details.</p>
         </div>
       )}
-      <button type="button" className="cai-fab" aria-expanded={open} onClick={() => setOpen(!open)}>✦ Coodley AI</button>
+      <div className="cai-dock">
+        {scrolled && !open && (
+          <button type="button" className="cai-top" aria-label="Back to top" title="Back to top" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>↑</button>
+        )}
+        <button type="button" className="cai-fab" aria-label="Coodley AI" aria-expanded={open} onClick={() => setOpen(!open)}>
+          <span aria-hidden="true">✦</span><span className="cai-label">Coodley AI</span>
+        </button>
+      </div>
     </div>
   );
 }

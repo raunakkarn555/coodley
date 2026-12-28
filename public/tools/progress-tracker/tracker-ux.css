@@ -21,6 +21,9 @@
   .ux-sheet>div{position:absolute;left:0;right:0;bottom:calc(61px + env(safe-area-inset-bottom,0px));max-height:70vh;overflow:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:16px 12px;background:var(--bg2);border-radius:18px 18px 0 0;border-top:1px solid var(--border2)}
   .ux-sheet button{min-height:52px;border:1px solid var(--border2);border-radius:12px;background:var(--bg3);color:var(--fg);font:600 .8rem var(--font-body);cursor:pointer}
   #cb-pill{bottom:calc(74px + env(safe-area-inset-bottom,0px))!important}
+  /* Coodley AI sits above the bottom menu and the sync pill. */
+  .cai:not(.cai-open){bottom:calc(122px + env(safe-area-inset-bottom,0px));z-index:8998}
+  body:has(.cai) footer{padding-bottom:calc(124px + env(safe-area-inset-bottom,0px))}
   /* Stopwatch: ring above the controls instead of squeezing them beside it. */
   #sec-timer div:has(> div > svg #sw-ring-fill){grid-template-columns:minmax(0,1fr)!important}
 }

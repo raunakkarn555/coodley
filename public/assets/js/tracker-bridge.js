@@ -14,9 +14,10 @@
   function ic(n) { return '<svg class="ico" aria-hidden="true"><use href="#i-' + n + '"/></svg>'; }
   var STORE = 'devpath-v3';
   var SYNC_KEY = 'coodley-tracker-synced-at';
+  var HASH_KEY = 'coodley-tracker-synced-hash'; // fingerprint of the last data that reached the cloud
   var FN = '/.netlify/functions/tracker-sync';
   var cloud = false;
-  var token = null;
+  var sessionUser = null;
   var pushTimer = null;
   var inited = false;
 
@@ -95,19 +96,31 @@
       body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(t.refreshToken),
     })
       .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error('refresh failed')); })
-      .then(function (d) { return d.id_token; });
+      .then(function (d) {
+        t.accessToken = d.id_token;
+        t.expirationTime = Date.now() + Number(d.expires_in || 3600) * 1000;
+        return d.id_token;
+      });
   }
 
-  function call(method, body) {
-    return fetch(FN, {
-      method: method,
-      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
-      body: body ? JSON.stringify(body) : undefined,
+  function call(method, body, keepalive) {
+    return getToken(sessionUser).then(function (token) {
+      return fetch(FN, {
+        method: method,
+        keepalive: !!keepalive,
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+        body: body ? JSON.stringify(body) : undefined,
+      });
     }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { status: r.status, body: j }; }); });
   }
 
   // ── Navbar: the static navbar always ships "Log in / Sign up". When a session exists, swap them
   //    for Dashboard + Log out (same idea as the React navbar's account menu). ──
+  // Lets the Coodley AI box on this page call the API as the signed-in user.
+  window.coodleyToken = function () {
+    return sessionUser ? getToken(sessionUser) : Promise.reject(new Error('Please log in again to ask Coodley AI.'));
+  };
+
   function logout() {
     try {
       var req = indexedDB.open('firebaseLocalStorageDb');
@@ -151,8 +164,7 @@
         return;
       }
       a.setAttribute('href', '/dashboard');
-      var t = a.lastChild;
-      if (t && t.nodeType === 3) t.nodeValue = 'Dashboard'; else a.appendChild(document.createTextNode('Dashboard'));
+      a.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>Dashboard';
     });
   }
 
@@ -173,7 +185,8 @@
     }
   }
   function fetchAccountProfile() {
-    return fetch('/.netlify/functions/me', { headers: { Authorization: 'Bearer ' + token } })
+    return getToken(sessionUser)
+      .then(function (token) { return fetch('/.netlify/functions/me', { headers: { Authorization: 'Bearer ' + token } }); })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) {
         var p = j && (j.data || j.user || j);
@@ -200,23 +213,47 @@
 
   // ── Orbit sync ──
   function localRaw() { return localStorage.getItem(STORE); }
-  function push() {
+  function fingerprint(str) {
+    var h = 5381;
+    for (var i = 0; i < str.length; i++) h = ((h * 33) ^ str.charCodeAt(i)) >>> 0;
+    return str.length + ':' + h;
+  }
+  function push(leaving) {
     if (!cloud) return;
+    clearTimeout(pushTimer);
+    pushTimer = null;
     var raw = localRaw() || '{}';
     showStatus('saving…');
-    call('PUT', { data: raw }).then(function (res) {
+    // Browsers only allow small "keepalive" requests (about 64 KB).
+    call('PUT', { data: raw }, leaving && raw.length < 30000).then(function (res) {
       if (res.status === 402) { cloud = false; showStatus(); setPill(ic('alert') + ' Orbit plan ended · saved locally · <u>Recharge</u>', '/dashboard/billing'); return; }
       if (res.status === 200 && res.body && res.body.data) {
         localStorage.setItem(SYNC_KEY, res.body.data.updatedAt);
+        localStorage.setItem(HASH_KEY, fingerprint(raw));
         showStatus('saved');
-      } else showStatus('will retry');
-    }).catch(function () { showStatus('offline — will retry'); });
+      } else retryLater(problem(res));
+    }).catch(function () { retryLater('offline'); });
+  }
+  function problem(res) {
+    return (res.body && res.body.error) || 'server error ' + res.status;
+  }
+  function retryLater(why) {
+    showStatus('not saved yet, will retry');
+    if (pill) pill.title = why;
+    console.warn('Tracker sync failed:', why);
+    clearTimeout(pushTimer);
+    pushTimer = setTimeout(push, 30000);
   }
   function schedulePush() {
     if (!cloud) return;
     clearTimeout(pushTimer);
     pushTimer = setTimeout(push, 2000);
   }
+  // Closing or switching the tab: send anything still waiting.
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'hidden' && pushTimer) push(true);
+  });
+  window.addEventListener('online', function () { if (pushTimer) push(); });
 
   // Watch every save the tracker makes to its own key.
   var origSet = Storage.prototype.setItem;
@@ -232,6 +269,13 @@
     return r;
   };
 
+  function takeCloud(cloudData) {
+    origSet.call(localStorage, STORE, cloudData.data);
+    origSet.call(localStorage, SYNC_KEY, cloudData.updatedAt);
+    origSet.call(localStorage, HASH_KEY, fingerprint(cloudData.data));
+    location.reload();
+  }
+
   function reconcile(cloudData) {
     var local = localRaw();
     var hasLocal = !!local && local !== '{}';
@@ -242,13 +286,22 @@
       if (hasLocal) push(); else showStatus();
       return;
     }
-    if (!hasLocal) { // fresh browser → restore from cloud
-      origSet.call(localStorage, STORE, cloudData.data);
-      origSet.call(localStorage, SYNC_KEY, cloudData.updatedAt);
-      location.reload();
+    if (!hasLocal) return takeCloud(cloudData); // fresh browser → restore from cloud
+    var savedHash = localStorage.getItem(HASH_KEY);
+    var changedHere = !savedHash || savedHash !== fingerprint(local);
+    if (synced === cloudData.updatedAt) { // cloud unchanged since this browser last synced
+      inited = true;
+      if (savedHash && changedHere) push(); else showStatus();
       return;
     }
-    if (synced === cloudData.updatedAt) { inited = true; showStatus(); return; } // already in sync
+    if (local === cloudData.data || !changedHere) { // only the cloud moved on (another device)
+      if (local !== cloudData.data) return takeCloud(cloudData);
+      origSet.call(localStorage, SYNC_KEY, cloudData.updatedAt);
+      origSet.call(localStorage, HASH_KEY, fingerprint(local));
+      inited = true;
+      showStatus();
+      return;
+    }
 
     // Both sides have data and they differ → let the user choose (never silently overwrite).
     var when = cloudData.updatedAt ? new Date(cloudData.updatedAt).toLocaleString('en-IN') : 'earlier';
@@ -259,11 +312,7 @@
         '<button id="cb-use-cloud" style="' + BTN_P + '">Use cloud data</button>' +
         '<button id="cb-use-local" style="' + BTN_G + '">Keep this browser\'s data (upload)</button>'
     );
-    document.getElementById('cb-use-cloud').onclick = function () {
-      origSet.call(localStorage, STORE, cloudData.data);
-      origSet.call(localStorage, SYNC_KEY, cloudData.updatedAt);
-      location.reload();
-    };
+    document.getElementById('cb-use-cloud').onclick = function () { takeCloud(cloudData); };
     document.getElementById('cb-use-local').onclick = function () {
       hideOverlay(); inited = true; push();
     };
@@ -274,8 +323,8 @@
       if (!user) return loginWall();
       swapNav();
       setAccountProfile({ displayName: user.displayName, photoURL: user.photoURL, email: user.email });
-      return getToken(user).then(function (t) {
-        token = t;
+      sessionUser = user;
+      return getToken(user).then(function () {
         fetchAccountProfile();
         return call('GET');
       }).then(function (res) {
@@ -287,6 +336,12 @@
         } else {
           inited = true;
           showStatus();
+          // 402 = no Orbit plan (normal for free users). Anything else is a real fault: say so.
+          if (res.status !== 402 && res.status !== 200) {
+            setPill(ic('alert') + ' Cloud sync unavailable · saved in this browser', '/contact/');
+            pill.title = problem(res);
+            console.warn('Tracker sync unavailable:', problem(res));
+          }
         }
       });
     }).catch(function () {

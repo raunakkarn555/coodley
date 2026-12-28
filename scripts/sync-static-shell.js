@@ -22,6 +22,8 @@ function inject(html, name, body) {
 }
 
 writeFooterCss(root);
+// The tracker is a static page, so it gets its own copy of the Coodley AI styles.
+fs.copyFileSync(path.join(root, 'src/styles/coodley-ai.css'), path.join(root, 'public/tools/progress-tracker/coodley-ai.css'));
 
 for (const rel of STATIC_PAGES) {
   const file = path.join(root, rel);

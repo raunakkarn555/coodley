@@ -9,7 +9,7 @@
     "dev:csr": "vite",
     "dev:full": "netlify dev",
     "dev:functions": "node --env-file-if-exists=.env scripts/dev-functions.js",
-    "build": "npm run check-firebase && npm run sync-csp && npm run sync-shell && npm run fetch-build-data && node scripts/check-build-images.js && node scripts/generate-search-index.js && node scripts/generate-search-topics.cjs && node scripts/generate-track-index.js && node scripts/generate-lesson-sequence.js && vite-react-ssg build && node scripts/postbuild-404.js && node scripts/generate-sitemap.js && node scripts/generate-rss.js && node scripts/generate-redirects.js && node scripts/apply-site-url.js && node scripts/externalize-inline.js",
+    "build": "npm run check-firebase && npm run sync-csp && npm run sync-shell && npm run fetch-build-data && node scripts/check-build-images.js && node scripts/generate-search-index.js && node scripts/generate-search-topics.cjs && node scripts/generate-track-index.js && node scripts/generate-lesson-sequence.js && vite-react-ssg build && node scripts/postbuild-404.js && node scripts/generate-sitemap.js && node scripts/generate-rss.js && node scripts/generate-redirects.js && node scripts/apply-site-url.js && node scripts/externalize-inline.js && node scripts/version-assets.js",
     "preview": "vite preview",
     "sync-csp": "node scripts/sync-csp.js",
     "sync-shell": "node scripts/sync-static-shell.js",
@@ -56,5 +56,8 @@
     "prettier": "^3.9.9",
     "vite": "^8.3.1",
     "vitest": "^5.0.2"
+  },
+  "overrides": {
+    "jwks-rsa": "3.2.2"
   }
 }
