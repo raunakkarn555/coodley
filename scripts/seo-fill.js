@@ -33,5 +33,5 @@ function fill(file) {
 
 walk('dist');
 // Open /version.txt on the live site to check which build is deployed.
-writeFileSync('dist/version.txt', `coodley-v258 built ${new Date().toISOString()}\n`);
+writeFileSync('dist/version.txt', `coodley-v261 built ${new Date().toISOString()}\n`);
 console.log(`✔ seo-fill: ${changed} pages updated`);

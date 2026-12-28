@@ -29,7 +29,7 @@ const inlineIcon = (...a) => icon(...a).replace('<svg ', '<svg style="vertical-a
 const ext = (href) => (/^https?:\/\//.test(href) ? ' target="_blank" rel="noopener noreferrer"' : '');
 
 const unitsMega = () =>
-  `<div class="nav-dd-head"><a href="/learn/roadmap/" class="nav-dd-all">Full Roadmap — 9 units, ${UNIT_NAV.reduce((s, u) => s + u.stages.length, 0)} stages ${icon('arrowRight', 13)}</a><a href="/study/" class="nav-dd-all">Reading Material ${icon('arrowRight', 13)}</a></div>
+  `<div class="nav-dd-head"><a href="/learn/roadmap/" class="nav-dd-all">Full Roadmap — ${UNIT_NAV.length} units, ${UNIT_NAV.reduce((s, u) => s + u.stages.length, 0)} stages ${icon('arrowRight', 13)}</a><a href="/study/" class="nav-dd-all">Reading Material ${icon('arrowRight', 13)}</a></div>
       <div class="nav-dd-grid">${UNIT_NAV.map(
         (u) =>
           `<div class="nav-dd-unit" style="--uc:${UNIT_COLOR[u.color]}"><a href="${esc(u.href)}" class="nav-dd-utitle"><span class="nav-dd-num">${u.n}</span> ${esc(u.label)}</a><ul>${u.stages
@@ -52,7 +52,7 @@ const mobileItem = (i) => {
   if (i.dropdown === 'list')
     return `<details class="mm-dd"><summary>${icon(i.icon, 15, i.color)}${esc(i.label)}${icon('chevronDown', 13)}</summary><div class="mm-dd-body">${i.children.map((c) => `<a href="${esc(c.href)}">${icon(c.icon, 14)}${esc(c.label)}</a>`).join('')}</div></details>`;
   if (i.dropdown === 'units')
-    return `<details class="mm-dd"><summary>${icon(i.icon, 15, i.color)}${esc(i.label)} (9)${icon('chevronDown', 13)}</summary><div class="mm-dd-body">${UNIT_NAV.map(
+    return `<details class="mm-dd"><summary>${icon(i.icon, 15, i.color)}${esc(i.label)} (${UNIT_NAV.length})${icon('chevronDown', 13)}</summary><div class="mm-dd-body">${UNIT_NAV.map(
       (u) =>
         `<details class="mm-unit" style="--uc:${UNIT_COLOR[u.color]}"><summary><span class="nav-dd-num">${u.n}</span> ${esc(u.label)}${icon('chevronDown', 12)}</summary><div class="mm-dd-body"><a href="${esc(u.href)}" class="mm-unit-all">Unit ${u.n} overview</a>${u.stages.map((s) => `<a href="${esc(s.href)}"><span class="mm-snum">${esc(s.num)}</span> ${esc(s.name)}</a>`).join('')}</div></details>`,
     ).join('')}</div></details>`;

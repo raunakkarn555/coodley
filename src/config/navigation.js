@@ -41,7 +41,7 @@ export const primaryNav = [
       { label: 'Revise', desc: 'Spaced repetition quiz', href: '/revise/', icon: 'brain' },
       { label: 'English practice', desc: '12-week speaking plan', href: '/english-practice/', icon: 'mic' },
       { label: 'All Modules', desc: 'The full curriculum in one place', href: '/learn/', icon: 'book' },
-      { label: 'Full Roadmap', desc: '12 units, step-by-step', href: '/learn/roadmap/', icon: 'compass' },
+      { label: 'Full Roadmap', desc: `${UNIT_NAV.length} units, step-by-step`, href: '/learn/roadmap/', icon: 'compass' },
       { label: 'Blog', desc: 'Articles from Coodley', href: '/blog/', icon: 'notebook' },
       { label: 'Reading Material', desc: 'Every topic in simple Hinglish', href: '/study/', icon: 'notebook' },
       { label: 'Progress Tracker', desc: 'Tick off your progress', href: '/tools/progress-tracker/', icon: 'chart' },

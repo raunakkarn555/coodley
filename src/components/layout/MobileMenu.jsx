@@ -34,7 +34,7 @@ export default function MobileMenu({ open, onLinkClick }) {
           <details key={item.label} className="mm-dd">
             <summary>
               <Icon name={item.icon} size={15} color={item.color} />
-              {item.label} (9)
+              {item.label} ({UNIT_NAV.length})
               <Icon name="chevronDown" size={13} className="mm-caret" />
             </summary>
             <div className="mm-dd-body">
