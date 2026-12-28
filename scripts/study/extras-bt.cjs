@@ -1,0 +1,25 @@
+// Extra depth for Stage 4.2 · Time & Space Complexity · 7 topics
+const T=[...require('./ch48-a.cjs'),...require('./ch48-b.cjs')].map(t=>t.slug);
+module.exports = {
+[T[0]]: { deep:[['Constant','O(n) aur O(n log n) me bhi constant chhupa; n chhota ho to O(n²) bhi jeet sakta.'],['Seema','Big O upar ki seema; Theta tight; Omega neeche ki.']],
+  compare:{title:'Class',head:['Class','Misaal'],rows:[['O(1)','Index access'],['O(log n)','Binary search'],['O(n)','Linear scan'],['O(n log n)','Sorting'],['O(n²)','Nested loops'],['O(2ⁿ)','Subsets']]},
+  before:[['java-basics-primitive-types-int-long-double-char-boolean-wrapper-classes-integer-long-autoboxing','Java basics.']], after:[[T[1],'Best/average/worst.']] },
+[T[1]]: { deep:[['Worst','Interview me default worst case.'],['Average','Quick sort average n log n, worst n².']],
+  compare:{title:'Case',head:['Case','Matlab'],rows:[['Best','Sabse achha input'],['Average','Aam input'],['Worst','Sabse bura input']]},
+  before:[[T[0],'Big O.']], after:[[T[2],'Amortized.']] },
+[T[2]]: { deep:[['Resize','Dugna karne par kul copy ~2n: per push O(1) amortized.'],['Ek-do push','Ek resize mehanga, par kam hota.']],
+  compare:{title:'Case',head:['Baat','Worst','Amortized'],rows:[['push_back','O(n)','O(1)'],['Hash resize','O(n)','O(1)']]},
+  before:[[T[1],'Cases.']], after:[[T[3],'Space.']] },
+[T[3]]: { deep:[['Stack','Recursion depth n to O(n) stack.'],['-O2','Compiler recursion ko loop bana sakta; depth demo -O0 par.']],
+  compare:{title:'Space',head:['Prakaar','Matlab'],rows:[['Auxiliary','Extra memory'],['Total','Input + extra'],['Stack','Call frames']]},
+  before:[[T[2],'Amortized.']], after:[[T[4],'Common complexities.']] },
+[T[4]]: { deep:[['Hash','Average O(1), worst O(n).'],['Map','Hamesha O(log n), order milta.']],
+  compare:{title:'Structure',head:['Structure','Lookup','Order'],rows:[['unordered_map','O(1) avg','Nahi'],['map','O(log n)','Sorted'],['Sorted vector','O(log n)','Sorted']]},
+  before:[[T[3],'Space.']], after:[[T[5],'Loops aur recurrence.']] },
+[T[5]]: { deep:[['Tree','Levels x har level ka kaam.'],['Master','a T(n/b)+f(n) par.']],
+  compare:{title:'Master case',head:['Case','Shart','Natija'],rows:[['1','f chhota','n^c'],['2','f barabar','n^c log n'],['3','f bada','f(n)']]},
+  before:[[T[4],'Common complexities.']], after:[[T[6],'Interview.']] },
+[T[6]]: { deep:[['Dhaancha','Jawab, kyon, behtar tareeka.'],['Library','substr, erase(begin) chhupi O(n).']],
+  compare:{title:'Snippet',head:['Snippet','Time'],rows:[['s = s + c','O(n²)'],['i *= 2','O(log n)'],['substr loop','O(n²)']]},
+  before:[[T[5],'Recurrence.']], after:[[require('./ch49-a.cjs')[0].slug,'Agla chapter: Two Pointers.']] },
+};

@@ -1,0 +1,113 @@
+// Extra depth for Stage 1.3 · Chapter 2 (Arrays & Objects) · topics 18-25 (keyed by slug)
+module.exports = {
+'object-fromentries': {
+  deep:[
+   ['Data ka poora chakr', `Object par seedha [[map]]/[[filter]] nahi chalta, to raasta ye hai: **object → [[Object.entries]] → array ke methods ([[map]], [[filter]], [[sort]]) → [[Object.fromEntries]] → naya object**. Har step me data ka shape badalta hai: object, [key, value] jodon ka array, phir wapas object. [[fromEntries]] ko ek **iterable of pairs** chahiye — array of arrays chalta hai, [[Map]] chalta hai, aur koi bhi generator jo jode de wo bhi. Agar kisi item ka shape jode ka nahi hua to TypeError aata hai (\"Iterator value ... is not an entry object\").`],
+   ['Map aur object ki aapsi badli', `[[Map]] ko object banana: [[Object.fromEntries(map)]]. Object ko [[Map]] banana: [[new Map(Object.entries(obj))]]. Ye isliye kaam aata hai ki **JSON [[Map]] ko samajhta nahi** ([[JSON.stringify(new Map(...))]] → [[\"{}\"]]), to bhejne se pehle [[Object.fromEntries]] se object banao. Dhyan: [[Map]] ki keys kisi bhi type ki ho sakti hain, par object ki sirf string/Symbol — isliye [[Map]] se object banate waqt do alag keys ek hi string ban sakti hain ([[1]] aur [[\"1\"]]) aur ek kho jayegi.`],
+   ['Real project me', `**Query string:** [[Object.fromEntries(new URLSearchParams(location.search))]]. **Pick (chuninda keys):** @@const pick = (o, keys) => Object.fromEntries(keys.filter(k => k in o).map(k => [k, o[k]]))@@. **Omit (kuch hatana):** [[Object.fromEntries(Object.entries(o).filter(([k]) => !drop.includes(k)))]]. **Values transform:** price me GST, naam ko trim. **Lookup-table:** array of objects se id-wali table. **Form data:** DOM stage me [[Object.fromEntries(new FormData(form))]] se poora form ek object me. **Translations:** [[Object.fromEntries(pairs)]] se dictionary.`]],
+  compare:{title:'Object banane ke tareeke', head:['','fromEntries','reduce','Object.assign / spread','Literal'], rows:[
+   ['Input','[key, value] jodon ka iterable','Koi bhi array','Maujooda objects','Haath se likha'],
+   ['Kab lagao','entries → map/filter ke baad wapas object','Ek pass me ginti/group + object','Do-teen objects jodna','Pehle se pata ho'],
+   ['Padhne me','Saaf (agar entries use ho rahi ho)','Lamba, par taqatwar','Bahut saaf','Sabse saaf'],
+   ['Duplicate key','Aakhri jeet-ta hai','Tumhare code par','Baad wala jeet-ta hai','Aakhri jeet-ta hai']]},
+  before:[['object-keys-values-entries','entries ne object ko jodon me badla; fromEntries wapas object banata hai.'],['array-map','Entries par map lagana.'],['array-filter','Entries par filter lagana.'],['array-reduce','Reduce se bhi object ban sakta hai.']],
+  after:[['destructuring','[[([k, v]) => ...]] ke jode ko todna.'],['spread-rest-in-objects','Pick/omit ke aur seedhe tareeke.'],['map-collection','Map se object aur object se Map.'],['~FormData API — aage','FormData se object.']] },
+
+'destructuring': {
+  deep:[
+   ['Destructuring andar se kaise chalta hai', `**Object destructuring** [[const { a, b } = obj]] ka matlab hai [[const a = obj.a; const b = obj.b;]] — seedha property padhna. **Array destructuring** [[const [x, y] = value]] **iterator protocol** se chalta hai: wo [[value]] se ek iterator maangta hai aur ek-ek karke items leta hai. Isliye array destructuring har **iterable** par chalta hai — string, [[Set]], [[Map]], generators — par plain object par nahi ([[const [a] = { }]] → TypeError: not iterable). Ek aur khoobi: default value ka expression **sirf tab calculate hota hai jab zaroorat ho** — [[const { x = expensive() } = obj]] me agar [[obj.x]] maujood hai to [[expensive()]] chalega hi nahi.`],
+   ['Error aur bachav', `[[const { a } = null]] ya [[undefined]] par TypeError aata hai: \"Cannot destructure property 'a' of 'null'\". Bachav: [[const { a } = obj ?? {}]], ya function parameter me [[= {}]]. Aur array ke liye [[const [x] = arr ?? []]]. Ek aur aam galti: object ko array ki tarah todna ([[const [a, b] = { a: 1, b: 2 }]]) — error \"is not iterable\". Object ko naam se todo, array ko position se.`],
+   ['Real project me', `React hooks: [[const [count, setCount] = useState(0)]]. API ka response: [[const { data, error, status } = await res.json()]]. Ek function se kai values lautana: [[const [min, max] = getRange(list)]]. Regex ke group: [[const [, year, month] = date.match(/(\\d+)-(\\d+)/)]] (pehla element poora match hota hai, isliye comma se skip). Entries ke jode: [[for (const [k, v] of Object.entries(o))]]. Do variables ki adla-badli: [[[a, b] = [b, a]]]. Ek mazedaar baat: [[import { x } from \"./m.js\"]] destructuring jaisa dikhta hai par wo alag syntax hai.`]],
+  compare:{title:'Object vs array destructuring', head:['','Object [[{ }]]','Array [[[ ]]]'], rows:[
+   ['Kis se match','Key ke **naam** se','**Position** se'],
+   ['Naam chun sakte ho?','Nahi — key ka naam ya rename ([[:]])','Haan — jo naam chaho'],
+   ['Skip karna','Bas na likho','Khali comma ([[, ,]])'],
+   ['Rest','Haan, aakhir me ([[...rest]] = object)','Haan, aakhir me ([[...rest]] = array)'],
+   ['Kis par chalta hai','Koi bhi object (null/undefined nahi)','Koi bhi iterable']]},
+  before:[['default-rest-spread','Rest ka concept parameters me dekha tha.'],['objects-literal-dot-bracket','Object se value padhne ka purana tareeka.'],['array-access','Array se index se value padhna.'],['object-keys-values-entries','entries ke jode todne ke liye destructuring chahiye.']],
+  after:[['nested-destructuring-function-params','Gehre objects aur function ke parameters me destructuring.'],['spread-rest-in-objects','Object ka rest aur omit pattern.'],['optional-chaining-nullish-deep-access','Missing data par safe tareeke.'],['usestate','[[useState]], props — sab destructuring hai.']] },
+
+'nested-destructuring-function-params': {
+  deep:[
+   ['Padhne ka tareeka: \"raasta\" aur \"naam\"', `Nested pattern ko aise padho: [[{ address: { city: shehar = \"NA\" } }]] — \"object ke [[address]] ke andar jao, wahan [[city]] uthao, [[shehar]] naam do, na mile to [[\"NA\"]]\". Beech ke naam ([[address]]) sirf raaste ke patthar hain. Agar tum use bhi variable banana chaho to alag se likho. Mix bhi chalta hai: [[{ tags: [first, ...rest] }]] — [[tags]] array ke andar ka pehla alag aur baaki ek array me.`],
+   ['Function parameters ke fayde aur seemaye', `**Faayda:** function ka signature hi bata deta hai ki wo kya maangta hai; caller ko argument ka order yaad nahi rakhna padta (naam se pass hota hai); naye options jodna aasaan hai. **Seema:** agar 5-6 fields hon aur har ek par default ho, to signature lamba ho jata hai — tab pehle [[function f(options = {}) { const { a = 1, b = 2 } = options; }]] likhna zyada saaf lagta hai. Aur destructure kiye hue parameter ka function [[.length]] 1 hi rahta hai aur [[arguments]] poora object deta hai. Dhyan: TypeScript me yahi pattern types ke saath aur bhi taqatwar ho jata hai.`],
+   ['Real project me', `React components: [[function Card({ title, image: { src, alt }, tags = [] })]]. Redux reducers: [[function reducer(state, { type, payload })]]. Express handlers: [[const { id } = req.params; const { name, email } = req.body;]]. API data par map: [[orders.map(({ id, customer: { name }, items }) => ...)]]. Config loading: [[const { db: { host, port }, mode = \"dev\" } = config;]]. Jahan data kabhi-kabhi missing ho sakta hai wahan beech ke level par [[= {}]] zaroor rakho.`]],
+  compare:{title:'Function ko data dene ke tareeke', head:['','Positional (a, b, c)','Object destructured ({ a, b, c })'], rows:[
+   ['Order yaad rakhna','Zaroori','Nahi (naam se)'],
+   ['Optional / default','Beech wale ko skip karna mushkil','Aasaan ([[b = 2]])'],
+   ['Naye options jodna','Signature badalna padta hai','Bas ek aur key'],
+   ['Padhne me (caller)','[[f(1, 2, 3)]] — kya hai ye?','[[f({ a: 1, b: 2, c: 3 })]] — saaf'],
+   ['Kab lagao','1-2 saaf arguments','3+ ya optional arguments']]},
+  before:[['destructuring','Pehle simple destructuring pakki karo.'],['default-rest-spread','Function parameters me default aur rest.'],['functions','Function ke parameters kaise kaam karte hain.']],
+  after:[['spread-rest-in-objects','Parameters me rest se baaki options pakadna.'],['optional-chaining-nullish-deep-access','Gehre data me safe access ke dusre tareeke.'],['es-modules','Modules ke imports destructuring jaise dikhte hain.'],['functional-components','Props destructuring har component me.']] },
+
+'spread-rest-in-objects': {
+  deep:[
+   ['Spread andar se kaise chalta hai', `[[{ ...obj }]] ka matlab hai: [[obj]] ki har **apni, enumerable** property ko naye object me **likh do** (set nahi, define karke), kram me. Isiliye baad ki value pichli ko hara deti hai. Ye prototype nahi lata: class ke object ko spread karoge to uske methods (prototype par bane hue) copy me nahi aayenge, sirf data. Getters ka **nateeja** (value) copy hota hai, getter nahi. [[null]]/[[undefined]] ko spread karna safe hai ([[{ ...null }]] → [[{}]]), par string ko karoge to index keys bante hain.`],
+   ['Rest se omit ki gehrai', `[[const { password, ...safeUser } = user]] me [[...safeUser]] **baaki saari apni enumerable keys** ka naya object banata hai, aur [[password]] ka variable alag mil jata hai. Computed key ko bhi hata sakte ho: [[const { [key]: removed, ...rest } = obj]]. Agar unused variable ki lint warning aaye to ESLint me [[ignoreRestSiblings: true]] set karo ya naam ko [[_password]] rakho. Ek aur raasta [[Object.fromEntries(Object.entries(o).filter(...))]] hai jab hatane wali keys kai hon.`],
+   ['Real project me', `**Reducers/state:** [[return { ...state, loading: false, data: action.payload }]]. **Props pass karna:** [[<Button {...props} />]] (JSX me bhi spread). **Defaults:** [[const settings = { ...DEFAULTS, ...userSettings }]]. **API payload saaf karna:** [[const { password, token, ...profile } = user; return profile;]]. **Conditional keys:** [[{ ...base, ...(isAdmin && { role: \"admin\" }) }]]. **Nested update:** har level spread. Jab nesting 3 level se zyada ho jaye aur update lagataar chahiye, to library (jaise Immer) ya structure ko flat rakhne par vichaar karo.`]],
+  compare:{title:'Spread vs rest vs Object.assign', head:['','Spread [[{ ...a }]]','Rest [[const { x, ...r } = a]]','Object.assign'], rows:[
+   ['Kahan likhte hain','Object ke andar (value side)','Destructuring ke andar (variable side)','Function call'],
+   ['Kya karta hai','Phailata hai (copy / merge)','Baaki sameita hai','Target me merge'],
+   ['Original badalta hai?','Nahi','Nahi','Haan (target)'],
+   ['Setters chalte hain?','Nahi','Nahi','Haan'],
+   ['Aam use','Copy, merge, update','Omit, baaki options','Purana code, target badalna']]},
+  before:[['default-rest-spread','Spread aur rest ka pehla parichay (arrays/functions me).'],['destructuring','Rest sirf aakhir me — destructuring ke saath.'],['object-assign-freeze-create','assign se merge ka purana tareeka.'],['array-slice-spread-copy','Arrays me spread — yahan objects me.']],
+  after:[['optional-chaining-nullish-deep-access','Missing keys par safe padhna.'],['shallow-vs-deep-copy','Spread ki shallow seema aur deep ke tareeke.'],['interview-shallow-vs-deep-copy-structuredclone-vs-spread','Interview me spread vs structuredClone.'],['usestate-objects','State aur props me spread ka roz ka use.']] },
+
+'optional-chaining-nullish-deep-access': {
+  deep:[
+   ['Short-circuit ka asli dayra', `[[a?.b.c.d]] me agar [[a]] [[null]]/[[undefined]] hai to **poori baaki zanjeer** ([[.b.c.d]]) chhodi jati hai — sirf [[?.]] ke ek jagah par nahi. Isliye [[a?.b.c]] me [[b]] ke baad [[?.]] lagane ki zaroorat tabhi hai jab [[b]] khud missing ho sakta ho. Par bracket ye dayra tod dete hain: [[(a?.b).c]] — [[(a?.b)]] [[undefined]] aaya to [[.c]] par TypeError. [[delete a?.b]] chalta hai (agar [[a]] ho to [[b]] hata deta hai), par [[a?.b = 1]] SyntaxError hai.`],
+   ['?? ke niyam: nullish kya hai, aur milana kab mana hai', `**Nullish** = sirf [[null]] aur [[undefined]]. [[0]], [[\"\"]], [[false]], [[NaN]] nullish **nahi** hain. [[??]] aur [[||]]/[[&&]] ko bina bracket ke milana syntax error hai ([[a ?? b || c]]), kyunki dono ka priority-order saaf nahi — bracket lagao. [[??]] chain me chal sakta hai: [[a ?? b ?? \"default\"]] (pehla non-nullish). Aur naye code me [[??=]] ([[x ??= 5]]) bhi aaya hai — ES6+ chapter me.`],
+   ['Kab lagao, kab nahi (aur ek debugging soch)', `Jab data **bahar se** aaye (API, user input, URL, localStorage) aur kuch fields sach me optional hon, wahan [[?.]] lagao. Jab data **tumhare apne code se** aa raha ho aur uska hona zaroori ho, wahan [[?.]] bug ko chhupa deta hai: galat data aage 3 function tak ghoom ke ek ajeeb jagah par \"undefined\" bankar phootega. Kam se kam, zaroori field ke liye pehle check/validation likho aur saaf error fenko. Ek aur tip: bahut gehre rasto par ek chhota helper ([[get(obj, \"a.b.c\", fallback)]]) bana lo, par TypeScript use karne par compiler hi batata hai kaun si field optional hai.`]],
+  compare:{title:'Default dene ke tareeke — kaun kab', head:['','[[a || d]]','[[a ?? d]]','Destructuring [[{ a = d }]]','[[a ? a : d]]'], rows:[
+   ['[[a = 0]]','[[d]]','[[0]]','[[0]]','[[d]]'],
+   ['[[a = \"\"]]','[[d]]','[[\"\"]]','[[\"\"]]','[[d]]'],
+   ['[[a = null]]','[[d]]','[[d]]','[[null]] (default nahi lagta)','[[d]]'],
+   ['[[a = undefined]]','[[d]]','[[d]]','[[d]]','[[d]]'],
+   ['Kab lagao','Jab sab falsy par default chahiye','Sirf missing par default','Parameters/objects ko todte waqt','Purani style']]},
+  before:[['optional-chaining','Basic ?. aur ?? yahin se aaye the.'],['operators','Nullish coalescing aur logical operators.'],['falsy-values','0, "" aur false ka falsy hona — ?? aur || ka asli farak.'],['destructuring','Destructuring ke defaults se tulna.']],
+  after:[['shallow-vs-deep-copy','Gehre data ko copy karna.'],['practice-implement-map-filter-reduce','Practice me missing data ke edge cases.'],['fetch-api','API response par safe access.'],['selecting-elements','[[querySelector(...)?.textContent]] — element na mile to bhi safe.']] },
+
+'shallow-vs-deep-copy': {
+  deep:[
+   ['Reference aur value ka matlab, ek aur baar', `Primitive (number, string, boolean...) ki value variable ke andar hi hoti hai, to copy me seedha nayi value banti hai. Object/array ki value alag jagah rehti hai aur variable me uska **pata** hota hai. [[const b = a]] pata copy karta hai, ghar nahi. Isiliye [[a === b]] true hai (ek hi ghar), jabki [[{ x: 1 } === { x: 1 }]] false (do alag ghar). \"Copy\" ka matlab tabhi sahi hota hai jab tum bataate ho ki **kitni gehraai tak** nayi copy chahiye.`],
+   ['structuredClone andar se aur uske jaal', `[[structuredClone]] ek **\"structured clone algorithm\"** chalata hai (wahi jo browser [[postMessage]] aur IndexedDB me data bhejne ke liye use karta hai). Wo saare nested objects ko ghoom kar naya banata hai aur ek \"dekha ho chuka\" naksha rakhta hai, isliye circular references theek chalte hain. Wo **prototype chain** nahi bachata: [[class User { }]] ka instance clone karne par plain object milta hai. Wo [[function]] ya DOM nodes ko clone nahi kar sakta (DataCloneError). Error objects, Date, RegExp, Map, Set, ArrayBuffer sahi clone hote hain. Ye Node 17+ aur 2022 ke baad ke browsers me hai — purane environment me **verify karo** ya polyfill/lodash lo.`],
+   ['Deep copy ki jagah kya karein (structural sharing)', `Aksar tumhe poora data clone karne ki zaroorat nahi hoti. Maan lo state me 1000 items hain aur ek item ka naam badalna hai: poora clone 1000 items copy karta hai. Behtar: [[items.map(i => i.id === id ? { ...i, name } : i)]] — sirf badla hua item aur array naya, baaki 999 items wahi purane objects (share). Ye safe bhi hai (kyunki tum kabhi purane objects ko mutate nahi karte) aur tez bhi. React, Redux aur Immer jaise tools isi soch par bane hain. Deep clone tab chahiye jab tumhe sach me ek **bilkul alag, apni marzi se badalne layak** copy chahiye (jaise form ka draft jisme bahut badlav honge).`]],
+  compare:{title:'Copy ke tareeke ek nazar me', head:['','Assignment','Spread / slice / assign','JSON trick','structuredClone'], rows:[
+   ['Gehraai','Koi copy nahi (same object)','Sirf upar ki level (shallow)','Poori (deep)','Poori (deep)'],
+   ['Date / Map / Set','Same object','Same objects share','Date → string; Map/Set → {}','Sahi clone hote hain'],
+   ['Function','Same','Same function share','Gum ho jata hai','Error (DataCloneError)'],
+   ['Circular reference','Chalta hai','Chalta hai (shallow)','TypeError','Chalta hai'],
+   ['Speed','Turant','Tez','Dheema (text banta hai)','Theek-thaak']]},
+  before:[['array-slice-spread-copy','Array ki shallow copy aur uski seema.'],['spread-rest-in-objects','Object ki shallow copy aur uski seema.'],['primitive-types','Primitive vs reference ka asli sabak.'],['object-assign-freeze-create','assign aur freeze ki shallow seemaye.']],
+  after:[['practice-implement-map-filter-reduce','Ab practice: khud ke functions likhna.'],['interview-shallow-vs-deep-copy-structuredclone-vs-spread','Interview me ye sab bolna.'],['weakmap-weakset','WeakMap aur Proxy — copy aur reactivity ke andar ke raaste.'],['usestate-objects','State ko mutate na karne ka asli kaaran.']] },
+
+'practice-implement-map-filter-reduce': {
+  deep:[
+   ['Pehle kaagaz par soch, phir code', `Teeno functions ka dhaancha ek hi hai: [[for]] loop chalao aur ek **\"jama karne wali cheez\"** rakho. [[map]] me jama karne wali cheez khali array hai jisme [[fn(item)]] ka nateeja jata hai. [[filter]] me bhi khali array hai, par usme [[item]] **tabhi** jata hai jab [[fn(item)]] truthy ho. [[reduce]] me jama karne wali cheez [[acc]] hai, aur har round me [[acc = fn(acc, item)]]. Ek line me: **map = badal ke jama, filter = chun ke jama, reduce = sameit ke jama**.`],
+   ['Edge cases jo interviewer dekhta hai', `(1) Callback ko **teen arguments** dena (item, index, array) — [[[\"1\",\"2\",\"3\"].map(parseInt)]] wala jaal tabhi dikhega. (2) **Holes** ko skip karna ([[i in arr]]). (3) [[reduce]] me initialValue ke **dono case** aur khali array par TypeError. (4) **Original array** na badalna. (5) Callback function hai ya nahi ([[typeof fn !== \"function\"]] par TypeError) — production code me ye guard hota hai. (6) Time complexity: teeno O(n) hain; [[filter]] me chhote items ka push amortized O(1) hai.`],
+   ['Aage kya karein', `Ab [[myFind]], [[mySome]], [[myEvery]], [[myFlat]] (recursion ke saath), [[myIncludes]] (SameValueZero), aur [[mySort]] (merge sort) khud likho. Phir [[Array.prototype]] par jodkar [[this]] ka khel dekho (sirf practice me). Aur ek challenge: [[myFilter]] aur [[myMap]] ko sirf [[myReduce]] ke upar likho — jab ye ban jaye to tumhe sach me samajh aa jayega ki reduce itna taqatwar kyun kehlata hai. Last me apna code ek dost ko bina dekhe samjhao.`]],
+  compare:{title:'map vs filter vs reduce — andar ka farak', head:['','myMap','myFilter','myReduce'], rows:[
+   ['Jama karne wali cheez','Khali array','Khali array','[[acc]] (jo tum chaho)'],
+   ['Kya jama hota hai','[[fn(item)]] ka nateeja','Original [[item]] (agar fn truthy de)','[[fn(acc, item)]] ka nateeja'],
+   ['Result ki length','Original ke barabar','Original se kam ya barabar','Kuch bhi (ek value)'],
+   ['Callback ke arguments','item, index, array','item, index, array','acc, item, index, array']]},
+  before:[['array-map','map ka asli kaam.'],['array-filter','filter ka asli kaam.'],['array-reduce','reduce ka asli kaam.'],['closures-in-practice','Higher-order functions (function lene wale function) ka abhyas.'],['practice-five-closure-examples','Pichhla practice topic — wahan closures, yahan array methods.']],
+  after:[['shallow-vs-deep-copy','Copy ke tareeke aur seemaye.'],['interview-shallow-vs-deep-copy-structuredclone-vs-spread','Is chapter ka interview sawal.'],['practice-classes-modules-destructuring','Classes aur modules me in functions ko dobara likhna.'],['prototype-chain','Array.prototype par apne methods jodna aur uska khel.']] },
+
+'interview-shallow-vs-deep-copy-structuredclone-vs-spread': {
+  deep:[
+   ['Jawab ka dhaancha: \"RUBE\"', `Yaad rakhne ke liye ek chhota dhaancha: **R** — Reference batao (objects pate se chalte hain). **U** — Udaharan do (do-teen line ka code jisme nested object badalkar dikhao). **B** — Bechain karne wali baat — seemaye batao (JSON trick me Date/function/circular, structuredClone me function/class). **E** — End me soch dikhao (\"zyadatar sirf badalne wala raasta naya karna kaafi hai\" ya \"state me spread + structural sharing\"). Is dhaanche se tumhara jawab seedha lagta hai aur interviewer ko dikh jata hai ki tumne sirf ratta nahi mara.`],
+   ['Aam follow-up sawal aur chhota jawab', `**\"Frozen object ko spread karne par copy frozen hogi?\"** Nahi — copy ek naya object hai. **\"Array ka [[slice()]] deep copy hai?\"** Nahi, shallow. **\"[[Object.assign({}, a)]] aur [[{ ...a }]] me fark?\"** Dono shallow; assign setters chalata hai. **\"Deep copy ko kaise test karoge?\"** Nested value badlo ya [[copy.nested === orig.nested]] dekho. **\"Kya [[JSON.stringify]] [[Map]] ko save karta hai?\"** Nahi, [[{}]] banata hai. **\"structuredClone me prototype bachta hai?\"** Nahi — plain object.`],
+   ['Interview me apna deepClone likhte waqt dhyan', `Pehle **base case** bolo (primitive/null seedha lautao), phir **special types** (Date, aur agar bole to Map/Set/RegExp), phir **array vs object** ka alag shuruaati dabba, phir **recursion**. Circular references ki baat khud uthao: \"main yahan ek WeakMap rakhunga jo pehle clone kiye hue objects yaad rakhe, taaki infinite loop na ho.\" Function ko clone na karna (wahi lautana) bhi ek soch-samajh ka jawab hai. Aur aakhir me bolo ki **production me main pehle structuredClone ya library ko prefer karunga**, apna likha code sirf seedhi zarooraton ke liye.`]],
+  compare:{title:'structuredClone vs spread — interview table', head:['','Spread [[{ ...a }]]','structuredClone'], rows:[
+   ['Gehraai','Shallow','Deep'],
+   ['Nested objects','Share hote hain','Alag copy'],
+   ['Date, Map, Set','Reference share','Sahi clone'],
+   ['Function','Share (wahi function)','Error (DataCloneError)'],
+   ['Class instance','Sirf data (prototype nahi), plain object','Plain object (prototype kho jata hai)'],
+   ['Kab lagao','Flat data, ek-do properties badalna','Nested data ki poori independent copy']]},
+  before:[['shallow-vs-deep-copy','Pehle poori detail yahin padho.'],['spread-rest-in-objects','Spread kaise kaam karta hai.'],['array-slice-spread-copy','Array ki shallow copy.'],['interview-what-is-a-closure','Pichhla interview topic: wahan bhi udaharan + jawab ka dhaancha.']],
+  after:[['es-modules','Agla chapter: modules, classes, Map/Set, Proxy.'],['interview-event-loop-output-order','Async chapter ke interview sawal.']] },
+};

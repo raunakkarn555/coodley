@@ -1,0 +1,40 @@
+const IDS = {
+  'full-stack': '1461749280684-dccba630e2f6',
+  'english': '1456513080510-7bf3a84b82f8',
+  'frontend': '1507238691740-187a5b1d37b8',
+  'backend': '1558494949-ef010cbdcc31',
+  'dsa': '1529699211952-734e80c4d42b',
+  'databases': '1544383835-bda2bc66a55d',
+  'system-design': '1451187580459-43490279c0fa',
+  'cs-fundamentals': '1518770660439-4636190af475',
+  'lld': '1531403009284-440f080d1e12',
+  'ai': '1677442136019-21780ecad995',
+  'job-prep': '1521737604893-d14cc237f11d',
+  'html-mastery': '1542831371-29b0f74f9713',
+  'css-mastery': '1507721999472-8ed4421c4af2',
+  'javascript-mastery': '1579468118864-1b9ea3c0db4a',
+  'typescript': '1517694712202-14dd9538aa97',
+  'nodejs-express': '1627398242454-45a1465c2479',
+  'sql-mongodb': '1551288049-bebda4e38f71',
+  'react-nextjs': '1633356122544-f134324a6cee',
+  'placement-crash': '1523240795612-9a054b0db644',
+  'git-linux': '1629654297299-c8506221ca97',
+  'cpp': '1555066931-4365d14bab8c',
+  'java': '1509042239860-f550ce710b93',
+  'communication-skills': '1552664730-d307ca884978',
+  'gen-ai-llm-rag': '1620712943543-bcc4688e7485',
+  'devops-cloud': '1667372393119-3d4c48d07fc9',
+  'oop-mastery': '1516116216624-53e697fedbea',
+  'confidence-body-language': '1475721027785-f74eccf877e2',
+  'english-grammar': '1455390582262-044cdead277a',
+  'aptitude-reasoning': '1434030216411-0b793f4b4173',
+  'maths-for-ai': '1635070041078-e363dbe005cb',
+  'react-native': '1512941937669-90a1b58e7e9c',
+  'data-analytics': '1460925895917-afdab827c52f',
+  'python': '1526379095098-d400fd0bf935',
+};
+// Own artwork (public/assets/courses); other courses use Unsplash.
+const LOCAL = new Set(['backend', 'cpp', 'communication-skills', 'confidence-body-language', 'css-mastery', 'data-analytics', 'databases', 'devops-cloud', 'lld', 'english', 'english-grammar', 'frontend', 'full-stack', 'ai', 'git-linux', 'html-mastery', 'java', 'javascript-mastery', 'sql-mongodb', 'nodejs-express', 'cs-fundamentals', 'python', 'react-native', 'react-nextjs', 'typescript']);
+export const courseImg = (slug) => (LOCAL.has(slug)
+  ? `url("/assets/courses/${slug}.webp")`
+  : `url("https://images.unsplash.com/photo-${IDS[slug] || IDS['full-stack']}?w=900&q=70&auto=format&fit=crop")`);

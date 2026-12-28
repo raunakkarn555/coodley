@@ -1,0 +1,43 @@
+// Extra depth for Stage 4.3 · Trees & BST · 12 topics
+const T=[...require('./ch55-a.cjs'),...require('./ch55-b.cjs'),...require('./ch55-c.cjs'),...require('./ch55-d.cjs')].map(t=>t.slug);
+const P=require('./ch54-d.cjs').slice(-1)[0].slug;
+const nx=i=>[[T[i+1],'Agla page.']];
+const pv=i=>[[T[i-1],'Pichhla page.']];
+module.exports = {
+[T[0]]: { deep:[['Shabd','Height node se leaf tak, depth root se node tak.'],['Pointer','Har node ke do pointer: left, right.']],
+  compare:{title:'Tree vs list',head:['Baat','Linked list','Binary tree'],rows:[['Bachche','1 (next)','2 (left, right)'],['Search','O(n)','O(h)'],['Shape','Seedhi','Shakhaon wali']]},
+  before:[[P,'Linked Lists practice.']], after:nx(0) },
+[T[1]]: { deep:[['Kram','Root kab visit ho: pehle, beech, baad.'],['Inorder','BST me sorted deta.']],
+  compare:{title:'Traversal kram',head:['Naam','Kram'],rows:[['Inorder','Left, root, right'],['Preorder','Root, left, right'],['Postorder','Left, right, root']]},
+  before:pv(1), after:nx(1) },
+[T[2]]: { deep:[['Queue','Level-order BFS queue se chalta.'],['Level size','Loop se pehle queue ka size lo.']],
+  compare:{title:'DFS vs BFS',head:['Baat','DFS','BFS'],rows:[['Data structure','Stack / recursion','Queue'],['Order','Gehrai pehle','Level pehle']]},
+  before:pv(2), after:nx(2) },
+[T[3]]: { deep:[['Contract','Maan lo bachche sahi jawab dete.'],['Base case','Null par jawab pehle likho.']],
+  compare:{title:'Recursion soch',head:['Sawal','Pattern'],rows:[['Height','1 + max(l, r)'],['Count','1 + l + r'],['Same tree','Dono bachche barabar']]},
+  before:pv(3), after:nx(3) },
+[T[4]]: { deep:[['Diameter','Har node par left+right height jodo.'],['LCA','Dono taraf se mile to wahi node.']],
+  compare:{title:'Path sawal',head:['Sawal','Soch'],rows:[['Root-to-leaf sum','Target ghatao, leaf par check'],['Any path','Global best, ek taraf lautao'],['Diameter','Left + right height']]},
+  before:pv(4), after:nx(4) },
+[T[5]]: { deep:[['Perfect','Sab levels poore.'],['Balanced','Height ka antar <= 1.']],
+  compare:{title:'Tree shapes',head:['Naam','Matlab'],rows:[['Full','Har node ke 0 ya 2 bachche'],['Complete','Levels poore, aakhri baayen se bhara'],['Perfect','Sab levels poore'],['Balanced','Left/right height antar <= 1']]},
+  before:pv(5), after:nx(5) },
+[T[6]]: { deep:[['Niyam','Left chhote, right bade, poore subtree par.'],['Sorted input','BST chain ban jaata (asli).']],
+  compare:{title:'Delete case',head:['Case','Kya karo'],rows:[['Leaf','Hatao'],['Ek bachcha','Bachcha upar'],['Do bachche','Successor copy, phir hatao']]},
+  before:pv(6), after:nx(6) },
+[T[7]]: { deep:[['Seema','(lo, hi) neeche bhejo.'],['Type','long long ya pointer seema.']],
+  compare:{title:'Validate tareeke',head:['Tareeka','Space'],rows:[['Seema (lo, hi)','O(h)'],['Inorder strict','O(h) / O(n)'],['Sirf bachche check','Galat']]},
+  before:pv(7), after:nx(7) },
+[T[8]]: { deep:[['Size','Har node par subtree size, kth O(h).'],['Pruning','Range sum me bahar wali shakha chhodo.']],
+  compare:{title:'Kth smallest',head:['Tareeka','Query time'],rows:[['Inorder rukkar','O(h + k)'],['Size-augmented','O(h)']]},
+  before:pv(8), after:nx(8) },
+[T[9]]: { deep:[['Thread','Predecessor ka right pointer cur par.'],['Todna','Thread hatana zaroori.']],
+  compare:{title:'Inorder tareeke',head:['Tareeka','Space'],rows:[['Recursive','O(h)'],['Stack','O(h)'],['Morris','O(1)']]},
+  before:pv(9), after:nx(9) },
+[T[10]]: { deep:[['Marker','Null ko # se likho.'],['Delimiter','Comma se alag karo.']],
+  compare:{title:'Serialize tareeke',head:['Tareeka','Note'],rows:[['Preorder + null','Simple recursion'],['Level-order + null','LeetCode format'],['BST preorder','Marker nahi chahiye']]},
+  before:pv(10), after:nx(10) },
+[T[11]]: { deep:[['Jaanch','Apne experiments; LeetCode judge nahi chala.'],['Pattern','Har node par sawal = recursion contract.']],
+  compare:{title:'Pattern',head:['Sawal','Pattern'],rows:[['Max depth','1 + max(l, r)'],['Same tree','Dono bachche barabar'],['Path sum','Leaf par check'],['LCA','Dono taraf mile to current'],['Validate BST','(lo, hi) seema']]},
+  before:pv(11), after:[[require('./ch56-a.cjs')[0].slug,'Agla chapter: Heaps & Priority Queues.']] },
+};

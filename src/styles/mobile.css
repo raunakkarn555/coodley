@@ -1,0 +1,33 @@
+/* Phone type scale and spacing (640px and below). Desktop is not affected.
+   !important is used because page stylesheets load after this file. */
+@media (max-width: 640px) {
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  #root h1, #root h1.section-title, #root h1.legal-h1, #root h1.contact-title { font-size: 1.55rem !important; line-height: 1.25 !important; letter-spacing: -.01em !important; }
+  #root h2, #root h2.section-title { font-size: 1.28rem !important; line-height: 1.3 !important; letter-spacing: -.01em !important; }
+  #root h3 { font-size: 1.05rem !important; line-height: 1.35 !important; }
+  #root .contact-title span { font-size: inherit !important; }
+  #root .hm .hm-hero h1 { font-size: 2.1rem !important; line-height: 1.1 !important; letter-spacing: -.03em !important; }
+  #root .hm .hm-hero h1 br { display: none; }
+  #root .hm .hm-hero h1 .hm-grad { display: block; }
+  #root .cp-row b { font-size: 2rem !important; }
+  #root .cp-row s { font-size: 1.05rem !important; }
+  #root .ab-hero dd, #root dd.ab-num { font-size: 1.5rem !important; }
+  #root .hm-un { font-size: 1.6rem !important; }
+  #root .rm-cat { font-size: .7rem !important; }
+  /* 16px inputs stop iPhone from zooming the page on focus. */
+  #root input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), #root select, #root textarea { font-size: 16px !important; }
+  #root :is(.cs-hero, .dn-hero, .gd-hero, .ar-hero, .cmy-hero) { padding: 18px 16px !important; }
+  #root .btn-primary, #root .btn-ghost { min-height: 44px; }
+  #root .admin-main { padding-left: 14px !important; padding-right: 14px !important; min-width: 0; }
+  #root .admin-h1 { font-size: 1.35rem !important; }
+  /* Course cards and fan: less height per screen. */
+  #root .ccx { height: 410px; }
+  #root .ccx-wrap[data-open="true"] .ccx-art { height: 128px; }
+  #root .ccx-body h3 { font-size: 1.1rem !important; }
+  /* Orbit reminder: one compact row. */
+  #root main > .cloud-remind { grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 8px; padding: 8px 10px; }
+  #root .cloud-remind > svg { display: none; }
+  #root .cloud-remind p { grid-column: 1; grid-row: 1; font-size: .78rem; line-height: 1.4; margin: 0; }
+  #root .cloud-remind .btn-primary { grid-column: 2; grid-row: 1; min-height: 34px; padding: 6px 12px; font-size: .78rem; white-space: nowrap; }
+  #root .cloud-remind button { grid-column: 3; grid-row: 1; margin: 0; }
+}

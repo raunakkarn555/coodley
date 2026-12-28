@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+.vite/
+.vite-react-ssg-temp/
+.build-cache/
+
+# Env / secrets — NEVER commit real values
+.env
+.env.local
+.env.*.local
+*firebase-adminsdk*.json
+serviceAccountKey.json
+
+# Netlify
+.netlify/
+
+# Editor / OS
+.DS_Store
+*.log
+npm-debug.log*
+.vscode/*
+!.vscode/extensions.json

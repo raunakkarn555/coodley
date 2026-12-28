@@ -1,0 +1,56 @@
+/* Progress Tracker usability layer: quick actions, My Path button, mobile bottom menu. */
+.ux-quick{margin-bottom:20px}
+.ux-quick h2{font-family:var(--font-head);font-size:1.15rem;margin:0 0 12px}
+.ux-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.ux-act{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:84px;padding:14px;border:1px solid var(--border2);border-radius:14px;background:var(--bg2);color:var(--fg);font:700 .92rem var(--font-body);text-align:left;text-decoration:none;cursor:pointer}
+.ux-act .ico{width:20px;height:20px;color:var(--accent)}
+.ux-act small{font-weight:400;font-size:.76rem;color:var(--muted2);line-height:1.4}
+.ux-act:hover{border-color:var(--accent)}
+.ux-path-btn{display:inline-flex;align-items:center;min-height:40px;margin:10px 0 0;padding:8px 18px;border-radius:999px;background:var(--accent);color:#07090f!important;font-weight:700;text-decoration:none!important}
+.ux-act:focus-visible,.ux-path-btn:focus-visible,.ux-bar button:focus-visible,.ux-sheet button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ux-bar,.ux-sheet{display:none}
+@media (max-width:760px){
+  body{padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}
+  :root{--subnav-h:0px}
+  .sub-nav{display:none}
+  nav.ux-bar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;top:auto;height:auto;width:auto;margin:0;bottom:0;z-index:9000;background:var(--bg2);border-top:1px solid var(--border2);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
+  .ux-bar button{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:48px;justify-content:center;border:0;border-radius:10px;background:none;color:var(--muted2);font:600 .68rem var(--font-body);cursor:pointer}
+  .ux-bar button .ico{width:19px;height:19px}
+  .ux-bar button[aria-current="page"]{color:var(--accent);background:rgba(61,232,176,.1)}
+  .ux-sheet.open{display:block;position:fixed;inset:0;z-index:8999;background:rgba(0,0,0,.6)}
+  .ux-sheet>div{position:absolute;left:0;right:0;bottom:calc(61px + env(safe-area-inset-bottom,0px));max-height:70vh;overflow:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:16px 12px;background:var(--bg2);border-radius:18px 18px 0 0;border-top:1px solid var(--border2)}
+  .ux-sheet button{min-height:52px;border:1px solid var(--border2);border-radius:12px;background:var(--bg3);color:var(--fg);font:600 .8rem var(--font-body);cursor:pointer}
+  #cb-pill{bottom:calc(74px + env(safe-area-inset-bottom,0px))!important}
+  /* Stopwatch: ring above the controls instead of squeezing them beside it. */
+  #sec-timer div:has(> div > svg #sw-ring-fill){grid-template-columns:minmax(0,1fr)!important}
+}
+
+/* Phone type scale. */
+@media (max-width:640px){
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  .ux-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ux-act{min-height:0;padding:12px}
+  .main h1{font-size:1.5rem!important;line-height:1.25!important}
+  .main h1 span{font-size:inherit!important}
+  .main .stat-num{font-size:1.6rem!important}
+  .main .subj-progress-card div[style*="font-size:3rem"],.main .subj-progress-card div[style*="font-size: 3rem"]{font-size:2rem!important}
+  .main #live-clock-time{font-size:2rem!important}
+  .main input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),.main select,.main textarea{font-size:16px!important}
+}
+@media (max-width:640px){
+  .main [style*="font-size:.58rem"],.main [style*="font-size:.6rem"],.main [style*="font-size:.62rem"],.main [style*="font-size:.65rem"]{font-size:.72rem!important}
+  .main .stat-label,.main .stat-sub{font-size:.72rem!important}
+}
+
+/* FAQ: same look and effects as the rest of the site (src/styles/faq-cards.css) */
+#sec-faq .faq-list { display: grid; gap: 10px; }
+#sec-faq .faq-item { margin: 0; padding: 0 18px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
+#sec-faq .faq-item.open { border-color: var(--border-glow); }
+#sec-faq .faq-q { min-height: 56px; padding: 12px 0; gap: 12px; align-items: center; justify-content: flex-start; font-weight: 600; font-size: .95rem; color: var(--fg); text-align: left; }
+#sec-faq .faq-q > span:last-child { margin-left: auto; flex-shrink: 0; width: 8px; height: 8px; margin-right: 5px; font-size: 0; border: solid var(--accent); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .2s; }
+#sec-faq .faq-item.open .faq-q > span:last-child { transform: rotate(225deg); }
+#sec-faq .faq-q:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#sec-faq .faq-a { padding: 0 0 18px; font-size: .9rem; line-height: 1.75; overflow-wrap: anywhere; }
+#sec-faq .faq-item.open .faq-a .fw { animation: faqBlur .3s both; }
+@keyframes faqBlur { from { opacity: 0; filter: blur(8px); } to { opacity: 1; filter: blur(0); } }
+@media (prefers-reduced-motion: reduce) { #sec-faq .faq-item.open .faq-a .fw { animation: none; } }

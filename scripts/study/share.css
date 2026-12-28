@@ -1,0 +1,4 @@
+/* share button under the page title */
+.sharebtn{display:inline-flex;align-items:center;min-height:36px;margin:10px 0 0;padding:0 16px;border-radius:999px;border:1px solid currentColor;background:transparent;color:inherit;font:inherit;font-size:.85rem;cursor:pointer;opacity:.85}
+.sharebtn:hover,.sharebtn:focus-visible{opacity:1}
+@media print{.sharebtn{display:none}}

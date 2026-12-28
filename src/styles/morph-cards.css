@@ -1,0 +1,20 @@
+/* Course cards: dark full image at rest; on hover/focus the image moves into a top frame. */
+.mc.mc.mc{position:relative;isolation:isolate;overflow:hidden;padding:172px 20px 20px;border-radius:22px;background:var(--bg2)}
+.mc.mc.mc::before{content:'';position:absolute;z-index:-1;inset:0;width:auto;height:auto;opacity:1;border-radius:22px;background:linear-gradient(180deg,rgba(7,9,15,.15),rgba(7,9,15,.82) 40%,rgba(7,9,15,.96)),var(--img) center/cover,#101525;transition:inset .45s ease,border-radius .45s ease}
+.mc.mc.mc:not(:hover):not(:focus-within){--text:#f6f4f0;--text2:#d3d8e2;--text3:#aab3c2;color:#f6f4f0}
+.mc.mc.mc:not(:hover):not(:focus-within) :is(h2,h3,p,small,b,dt,dd,li){color:var(--text)}
+.mc.mc.mc:is(:hover,:focus-within)::before{inset:7px 7px calc(100% - 157px) 7px;border-radius:15px;background:var(--img) center/cover,#101525}
+@media (prefers-reduced-motion:reduce){.mc.mc.mc::before{transition:none}}
+
+/* Vintage tone on the image only; text and icons stay crisp. */
+.mc.mc.mc::before{filter:sepia(.42) saturate(.8) contrast(1.05)}
+.mc.mc.mc:not(:hover):not(:focus-within)::before{background:linear-gradient(180deg,rgba(24,17,10,.3),rgba(20,14,9,.86) 38%,rgba(14,10,7,.97)),var(--img) center/cover,#1b140e}
+.mc.mc.mc:not(:hover):not(:focus-within){--text:#fff8ea;--text2:#f0e4cd;--text3:#d8c8aa}
+.mc.mc.mc:not(:hover):not(:focus-within) :is(h2,h3,p,small,li,dd){text-shadow:0 1px 3px rgba(0,0,0,.8)}
+.mc.mc.mc .cs-cico,.mc.mc.mc .hm-cico{display:inline-grid;place-items:center;width:48px;height:48px;border-radius:14px;background:#14100c;border:1px solid var(--cc);color:var(--cc)}
+
+/* Artwork sits clearly in a top frame; text stays on a solid panel below it. */
+.mc.mc.mc{padding-top:204px}
+.mc.mc.mc::before,.mc.mc.mc:is(:hover,:focus-within)::before{inset:7px 7px auto 7px;height:184px;border-radius:15px;background:var(--img) center/cover,#101525;filter:sepia(.18) saturate(.92)}
+.mc.mc.mc:not(:hover):not(:focus-within){background:#1b140e}
+.mc.mc.mc:not(:hover):not(:focus-within)::before{background:var(--img) center/cover,#1b140e}

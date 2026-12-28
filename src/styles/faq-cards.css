@@ -1,0 +1,12 @@
+.faqx{display:grid;gap:10px;width:100%;text-align:left}
+.faqx.faqx details{margin:0;padding:0 18px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+.faqx.faqx details[open]{border-color:var(--border-glow)}
+.faqx.faqx summary{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px;padding:12px 0;cursor:pointer;list-style:none;font-weight:600;color:var(--text)}
+.faqx summary::-webkit-details-marker{display:none}
+.faqx.faqx summary::after{content:none}
+.faqx summary svg{flex-shrink:0;color:var(--accent);transition:transform .2s}
+.faqx details[open] summary svg{transform:rotate(180deg)}
+.faqx.faqx p{margin:0;padding:0 0 18px;line-height:1.75;color:var(--text2)}
+.faqx details[open] p span{animation:faqBlur .3s both}
+@keyframes faqBlur{from{opacity:0;filter:blur(8px)}to{opacity:1;filter:blur(0)}}
+@media (prefers-reduced-motion:reduce){.faqx details[open] p span{animation:none}}

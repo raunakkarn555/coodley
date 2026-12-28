@@ -1,0 +1,62 @@
+/* ═══════════════════════════════════════════════
+   Coodley — Design Tokens (ported as-is from main.css)
+   ═══════════════════════════════════════════════ */
+
+:root {
+  --bg:      #07090f;
+  --bg2:     #0b0e1a;
+  --bg3:     #101525;
+  --bg4:     #182035;
+  --surface: rgba(255,255,255,0.04);
+  --border:  rgba(255,255,255,0.08);
+  --border2: rgba(255,255,255,0.13);
+  --border-glow: rgba(61,232,176,0.35);
+  --text:    #e8edf5;
+  --text2:   #8899b0;
+  --text3:   #4d5e72;
+  --accent:      #3de8b0;
+  --accent2:     #00c98a;
+  --accent-dim:  rgba(61,232,176,0.12);
+  --amber:       #f4b942;
+  --amber-bg:    rgba(244,185,66,0.07);
+  --amber-border:rgba(244,185,66,0.22);
+  --red:         #f56565;
+  --red-bg:      rgba(245,101,101,0.08);
+  --purple:      #a87cf5;
+  --blue:        #5ba4f5;
+  --blue-bg:     rgba(91,164,245,0.08);
+  --green:       #3de8a0;
+  --green-bg:    rgba(61,232,160,0.08);
+  --green-border:rgba(61,232,160,0.2);
+  /* subject colours */
+  --cs:    #3de8b0;
+  --cs-bg: rgba(61,232,176,0.08);
+  --dsa:   #f56565;
+  --dsa-bg:rgba(245,101,101,0.08);
+  --web:   #5ba4f5;
+  --web-bg:rgba(91,164,245,0.08);
+  --font-head: 'Bricolage Grotesque', sans-serif;
+  --font-body: 'DM Sans', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --radius:    12px;
+  --radius-sm: 8px;
+  --radius-lg: 20px;
+  --nav-h:     64px;
+}
+
+[data-theme="light"] {
+  --bg:      #f0f4fa;
+  --bg2:     #e5eaf4;
+  --bg3:     #d9e0ef;
+  --bg4:     #cdd6e8;
+  --surface: rgba(0,0,0,0.03);
+  --border:  rgba(0,0,0,0.08);
+  --border2: rgba(0,0,0,0.12);
+  --border-glow: rgba(0,180,130,0.4);
+  --text:    #0c1220;
+  --text2:   #3d4f64;
+  --text3:   #7a8fa6;
+  --accent:  #00a876;
+  --accent2: #008f62;
+  --accent-dim: rgba(0,168,118,0.1);
+}

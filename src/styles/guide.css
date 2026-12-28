@@ -1,0 +1,59 @@
+.gd { max-width: 1080px; margin-inline: auto; }
+.gd-hero { padding: clamp(24px, 6vw, 56px); margin: 8px 0 32px; border: 1px solid var(--border2); border-radius: var(--radius-lg); background: radial-gradient(90% 130% at 100% 0%, var(--accent-dim), transparent 65%), var(--bg2); }
+.gd-hero h1 { font-family: var(--font-head); font-size: clamp(2rem, 6vw, 3.4rem); line-height: 1.05; letter-spacing: -1px; margin: 0 0 12px; }
+.gd-hero p { color: var(--text2); margin: 0 0 22px; max-width: 52ch; line-height: 1.7; }
+.gd-hero .btn-primary { display: inline-block; }
+.gd-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
+.gd-toc { display: flex; flex-wrap: wrap; gap: 8px; }
+.gd-toc a { padding: 8px 14px; border: 1px solid var(--border); border-radius: 999px; color: var(--text2); text-decoration: none; font-size: .9rem; }
+.gd-toc a:hover { color: var(--accent); border-color: var(--border-glow); }
+.gd section { margin-bottom: 44px; scroll-margin-top: calc(var(--nav-h) + 16px); }
+.gd h2 { font-family: var(--font-head); font-size: 1.5rem; margin: 0 0 16px; }
+.gd h3 { font-size: 1.02rem; margin: 0 0 4px; }
+.gd p { line-height: 1.65; }
+.gd-path, .gd-list { list-style: none; margin: 0; padding: 0; }
+.gd-path { counter-reset: s; }
+.gd-path li { counter-increment: s; position: relative; padding: 0 0 22px 52px; }
+.gd-path li::before { content: counter(s); position: absolute; left: 0; top: -4px; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; background: var(--accent); color: var(--bg); font-weight: 700; }
+.gd-path li:not(:last-child)::after { content: ''; position: absolute; left: 16px; top: 34px; bottom: 8px; width: 2px; background: var(--border-glow); }
+.gd-path p { color: var(--text2); margin: 0; }
+.gd-list { border-top: 1px solid var(--border); }
+.gd-list li { display: flex; gap: 16px; padding: 20px 0; border-bottom: 1px solid var(--border); }
+.gd-ico { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: var(--radius); background: var(--accent-dim); color: var(--accent); }
+.gd-list h3 a { color: var(--text); text-decoration: underline; text-decoration-color: var(--border-glow); text-underline-offset: 4px; }
+.gd-list h3 a:hover { color: var(--accent); }
+.gd-list p { margin: 2px 0; color: var(--text2); }
+.gd-list .gd-how { font-size: .92rem; }
+.gd-how b { color: var(--text); font-weight: 500; }
+.gd details { border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg2); padding: 14px 18px; margin-bottom: 10px; }
+.gd summary { cursor: pointer; font-weight: 500; }
+.gd details p { color: var(--text2); margin: 10px 0 0; }
+.gd-more { color: var(--text2); }
+.gd-more a { color: var(--accent); }
+.gd a:focus-visible, .gd summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+@media (min-width: 860px) {
+  .gd-layout { grid-template-columns: 200px minmax(0, 1fr); gap: 48px; }
+  .gd-toc { position: sticky; top: calc(var(--nav-h) + 20px); align-self: start; flex-direction: column; gap: 2px; }
+  .gd-toc a { border-color: transparent; border-radius: var(--radius-sm); }
+}
+
+/* Premium cards. "section" has large global padding, so reset it here. */
+.gd section { padding: 0; }
+.gd-cta { display: flex; flex-wrap: wrap; gap: 10px; }
+.gd-goals { list-style: none; margin: 0 0 36px; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
+.gd-goals a { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; height: 100%; box-sizing: border-box; padding: 18px; border: 1px solid var(--border2); border-radius: 18px; background: var(--bg2); color: var(--text); text-decoration: none; transition: transform .2s, border-color .2s; }
+.gd-goals a:hover { transform: translateY(-3px); border-color: var(--accent); }
+.gd-goals a > span:last-child { color: var(--text2); font-size: .88rem; line-height: 1.55; }
+.gd-day { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); }
+.gd-day li { padding: 18px; border: 1px solid var(--border); border-radius: 16px; background: var(--bg2); }
+.gd-day strong { display: block; font-family: var(--font-head); font-size: 1.9rem; color: var(--accent); }
+.gd-day p { margin: 0; color: var(--text2); font-size: .9rem; }
+.gd-search { display: grid; gap: 8px; margin-bottom: 28px; font-weight: 600; }
+.gd-search input { width: 100%; box-sizing: border-box; padding: 13px 16px; font: 16px var(--font-body, inherit); border-radius: 14px; border: 1px solid var(--border2); background: var(--bg2); color: var(--text); }
+.gd-search input:focus-visible { outline: 2px solid var(--accent); }
+.gd .gd-list { border: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+.gd .gd-list li { padding: 18px; gap: 14px; border: 1px solid var(--border); border-radius: 18px; background: var(--bg2); transition: border-color .2s; }
+.gd .gd-list li:hover { border-color: var(--accent); }
+.gd-list .gd-how { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+@media (max-width: 480px) { .gd-cta > * { width: 100%; justify-content: center; text-align: center; box-sizing: border-box; } .gd .gd-list li { flex-direction: column; } }
+@media (prefers-reduced-motion: reduce) { .gd-goals a { transition: none; } .gd-goals a:hover { transform: none; } }

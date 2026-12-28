@@ -1,0 +1,285 @@
+rules_version = '2';
+
+// Coodley — Firestore security rules (Phase 2 baseline).
+//
+// Design principles:
+//   - Every ADMIN/EDITOR write happens through Netlify Functions using
+//     firebase-admin (which bypasses these rules entirely) — NOT directly
+//     from the client. So almost every collection here is "client write:
+//     deny", full stop. These rules exist to lock down READS and to be a
+//     second, independent enforcement layer even if a Function ever had a
+//     bug in its own authorization check.
+//   - Roles come from the `role` custom claim on the ID token (set via
+//     admin-users.js / make-owner.js), never from a client-writable field.
+//   - `users/{uid}.role` is explicitly blocked from client writes so a
+//     user can never grant themselves a role by editing their own doc.
+service cloud.firestore {
+match /databases/{database}/documents {
+
+  // ── helpers ──────────────────────────────────────────────
+  function isSignedIn() {
+    return request.auth != null;
+  }
+  function role() {
+    return isSignedIn() ? request.auth.token.get('role', null) : null;
+  }
+  function isStaff() {
+    // editor, admin, or owner
+    return role() in ['editor', 'admin', 'owner'];
+  }
+  function isAdmin() {
+    return role() in ['admin', 'owner'];
+  }
+  function isOwner() {
+    return role() == 'owner';
+  }
+  function isSelf(uid) {
+    return isSignedIn() && request.auth.uid == uid;
+  }
+  // Cloud plan (paid monthly recharge). users/{uid}.subscription is written
+  // ONLY by Netlify Functions (Cashfree webhook / verify-payment) — clients
+  // cannot touch it (see the users rule below). Cloud progress writes need it.
+  // Admins and owners always have it. Free grants (users/{uid}.cloudGrant) are
+  // written only by admin-cloud.js.
+  function userDoc() {
+    return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+  }
+  function hasPaidPlan() {
+    return userDoc().get('subscription', null) != null &&
+      userDoc().subscription.status == 'active' &&
+      userDoc().subscription.expiresAt > request.time;
+  }
+  function hasGrant() {
+    return userDoc().get('cloudGrant', null) != null &&
+      (userDoc().cloudGrant.permanent == true || userDoc().cloudGrant.expiresAt > request.time);
+  }
+  function isCloudMember() {
+    return isSignedIn() && (isAdmin() ||
+      (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && (hasPaidPlan() || hasGrant())));
+  }
+
+  // ── Content collections ─────────────────────────────────
+  // Public may read PUBLISHED content only. Staff may read everything
+  // (drafts included) for the admin workspace. All writes are
+  // server-only (Netlify Functions use firebase-admin, which is not
+  // subject to these rules).
+  match /nodes/{nodeId} {
+    allow read: if (resource.data.status == 'published') || isStaff();
+    allow write: if false;
+  }
+
+  match /lessonBodies/{nodeId} {
+    // Lesson body readability should mirror its parent node's published
+    // status. Phase 4's prerender pipeline reads this with firebase-admin
+    // at build time anyway (zero client reads in production), so this
+    // stays staff-only + published-via-node-status for any direct client
+    // read that does happen (e.g. a future live-preview feature).
+    allow read: if isStaff() ||
+      (exists(/databases/$(database)/documents/nodes/$(nodeId)) &&
+       get(/databases/$(database)/documents/nodes/$(nodeId)).data.status == 'published');
+    allow write: if false;
+  }
+
+  match /posts/{postId} {
+    allow read: if (resource.data.status == 'published') || isStaff();
+    allow write: if false;
+  }
+
+  match /redirects/{redirectId} {
+    // Only the build pipeline needs these (firebase-admin, build-only) —
+    // no reason for arbitrary client reads.
+    allow read: if isStaff();
+    allow write: if false;
+  }
+
+  // meta/tree (and any meta/tree_N shards) power the admin Content Tree
+  // UI — staff only, never public (would leak the full draft structure).
+  match /meta/{docId} {
+    allow read: if isStaff();
+    allow write: if false;
+  }
+
+  // Image links are curated by staff and validated server-side
+  // (SSRF-safe HEAD checks) — never exposed to public reads as a
+  // collection (individual image URLs are already public once embedded
+  // in a published node/post).
+  match /imageLinks/{linkId} {
+    allow read: if isStaff();
+    allow write: if false;
+  }
+
+  // Internal bookkeeping only (slug uniqueness lookups) — Functions use
+  // firebase-admin, never needs a client read.
+  match /slugs/{path} {
+    allow read, write: if false;
+  }
+
+  match /siteSettings/{key} {
+    // Public site chrome (site name, tagline, socials, announcement bar,
+    // featured tracks) needs to be publicly readable; nothing sensitive
+    // should ever be stored under siteSettings.
+    allow read: if true;
+    allow write: if false;
+  }
+
+  // ── Staff/audit-only collections ────────────────────────
+  match /auditLog/{entryId} {
+    allow read, write: if false; // owner-only via a future admin export tool (server-side), never direct client access
+  }
+
+  match /deployQueue/{entryId} {
+    allow read: if isAdmin();
+    allow write: if false;
+  }
+
+  match /stats/{docId} {
+    allow read: if isAdmin();
+    allow write: if false;
+  }
+
+  match /rateLimits/{docId} {
+    allow read, write: if false; // Functions only, via firebase-admin
+  }
+
+  // Course enrollment: written only by active Cloud plan members.
+  match /enrollments/{uid} {
+    allow read: if isSelf(uid);
+    allow create, update: if isSelf(uid) && isCloudMember() &&
+      request.resource.data.keys().hasOnly(['courses', 'updatedAt']) &&
+      request.resource.data.courses is list &&
+      request.resource.data.courses.size() <= 50;
+    allow delete: if isSelf(uid);
+  }
+
+  // ── Users ────────────────────────────────────────────────
+  match /users/{uid} {
+    allow read: if isSelf(uid) || isStaff();
+    // A user may update their own profile fields, but NEVER their own
+    // role or disabled status — those only ever change via
+    // admin-users.js (firebase-admin, bypasses rules) after a
+    // requireRole(['owner']) check.
+    allow update: if isSelf(uid) &&
+      !('role' in request.resource.data.diff(resource.data).affectedKeys()) &&
+      !('disabled' in request.resource.data.diff(resource.data).affectedKeys()) &&
+      !('subscription' in request.resource.data.diff(resource.data).affectedKeys()) &&
+      !('cloudGrant' in request.resource.data.diff(resource.data).affectedKeys());
+    allow create: if false; // users/{uid} is created by me.js (firebase-admin) on first login
+    allow delete: if false;
+  }
+
+  // ── Progress / Bookmarks / Notes (Phase 5, rules ready now) ──
+  // Doc IDs are expected as `${uid}_${nodeId}` so ownership is checkable
+  // both from the doc ID and the uid field — strict field validation
+  // keeps a compromised/buggy client from writing arbitrary junk.
+  match /progress/{docId} {
+    allow read: if isSignedIn() && resource.data.uid == request.auth.uid;
+    // Cloud progress = Cloud plan only (free users track progress in localStorage).
+    allow create: if isCloudMember() &&
+      request.resource.data.uid == request.auth.uid &&
+      docId == request.auth.uid + '_' + request.resource.data.nodeId &&
+      request.resource.data.keys().hasOnly(['uid', 'nodeId', 'completed', 'completedAt', 'updatedAt']);
+    allow update: if isCloudMember() &&
+      resource.data.uid == request.auth.uid &&
+      request.resource.data.uid == request.auth.uid &&
+      request.resource.data.diff(resource.data).affectedKeys().hasOnly(['completed', 'completedAt', 'updatedAt']);
+    allow delete: if isSignedIn() && resource.data.uid == request.auth.uid;
+  }
+
+  match /bookmarks/{docId} {
+    allow read: if isSignedIn() && resource.data.uid == request.auth.uid;
+    // nodeTitle/nodeFullPath are denormalized at write time (from data
+    // the client already has on the lesson page) purely so the
+    // Bookmarks dashboard page can render without an extra lookup per
+    // bookmark — they're display-only, never trusted for access control.
+    allow create: if isSignedIn() &&
+      request.resource.data.uid == request.auth.uid &&
+      docId == request.auth.uid + '_' + request.resource.data.nodeId &&
+      request.resource.data.keys().hasOnly(['uid', 'nodeId', 'nodeTitle', 'nodeFullPath', 'createdAt']);
+    allow update: if false; // bookmarks are create/delete only, no partial edits
+    allow delete: if isSignedIn() && resource.data.uid == request.auth.uid;
+  }
+
+  match /notes/{docId} {
+    allow read: if isSignedIn() && resource.data.uid == request.auth.uid;
+    // nodeTitle/nodeFullPath: same display-only denormalization as bookmarks, above.
+    allow create: if isSignedIn() &&
+      request.resource.data.uid == request.auth.uid &&
+      docId == request.auth.uid + '_' + request.resource.data.nodeId &&
+      request.resource.data.body is string &&
+      request.resource.data.body.size() <= 20000 &&
+      request.resource.data.keys().hasOnly(['uid', 'nodeId', 'nodeTitle', 'nodeFullPath', 'body', 'createdAt', 'updatedAt']);
+    allow update: if isSignedIn() &&
+      resource.data.uid == request.auth.uid &&
+      request.resource.data.uid == request.auth.uid &&
+      request.resource.data.body is string &&
+      request.resource.data.body.size() <= 20000 &&
+      request.resource.data.diff(resource.data).affectedKeys().hasOnly(['body', 'updatedAt']);
+    allow delete: if isSignedIn() && resource.data.uid == request.auth.uid;
+  }
+
+  // ── Community: Project Showcase (Phase 5) ───────────────
+  // Submissions go through submit-project.js (rate-limited, validated,
+  // forces status:'pending' server-side) — never a direct client write,
+  // so there's nothing to allow here beyond reads. Approve/reject is
+  // admin-projects.js (admin+), also server-only.
+  match /projects/{projectId} {
+    allow read: if (resource.data.status == 'approved') || isStaff() || (isSignedIn() && resource.data.uid == request.auth.uid);
+    allow write: if false;
+  }
+
+  // Aggregate "N people found this helpful" counters — server-written
+  // only (feedback.js), publicly readable since it's just a display number.
+  match /lessonFeedback/{nodeId} {
+    allow read: if true;
+    allow write: if false;
+  }
+
+  // ── Inbox: contact form + lesson feedback + error reports (Phase 5) ──
+  // Always server-written (contact.js / feedback.js, both rate-limited +
+  // validated) — a client write here would bypass the honeypot/Turnstile/
+  // rate-limit checks entirely.
+  match /inbox/{entryId} {
+    allow read: if isStaff();
+    allow write: if false;
+  }
+
+  // ── Ebook store ─────────────────────────────────────────
+  // Public may read PUBLISHED ebooks (title, price, SEO fields — no secrets).
+  // The real download link is in ebookFiles (never client-readable) and is only
+  // returned by ebook-download.js after a purchase / free claim. All writes are
+  // server-only (admin-ebooks.js, owner-only).
+  match /ebooks/{ebookId} {
+    allow read: if (resource.data.status == 'published') || isOwner();
+    allow write: if false;
+  }
+  match /ebookFiles/{ebookId} {
+    allow read, write: if false;
+  }
+  // A user's library (paid orders + claimed free ebooks). Written by Functions only.
+  match /ebookPurchases/{docId} {
+    allow read: if isSignedIn() && resource.data.uid == request.auth.uid;
+    allow write: if false;
+  }
+  // Free-plan daily usage counters (quota.js) — Functions only.
+  match /usage/{docId} {
+    allow read, write: if false;
+  }
+
+  // Payment orders + tracker cloud data: server-only (Netlify Functions, firebase-admin).
+  match /orders/{orderId} {
+    allow read, write: if false;
+  }
+  match /trackerData/{uid} {
+    allow read, write: if false;
+  }
+  // My Path cloud copy + free-trial counter: server-only (netlify/functions/path-sync.js).
+  match /pathSync/{uid} {
+    allow read, write: if false;
+  }
+
+  // ── Everything else: deny by default ────────────────────
+  match /{document=**} {
+    allow read, write: if false;
+  }
+}
+}

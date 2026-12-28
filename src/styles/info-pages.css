@@ -1,0 +1,58 @@
+/* Sitemap */
+.smap{max-width:1140px;margin-inline:auto;padding-inline:16px}
+.smap-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;margin:12px 0 24px}
+.smap-head h1{font-family:var(--font-head);font-size:clamp(1.6rem,4vw,2.3rem)}
+.smap-head input{width:min(100%,340px);min-height:46px;padding:0 16px;font-size:16px;color:var(--text);background:var(--surface);border:1px solid var(--border2);border-radius:12px}
+.smap-grid{columns:3 280px;column-gap:16px}
+.smap-card{break-inside:avoid;margin-bottom:16px;padding:18px 14px;border:1px solid var(--border);border-radius:16px;background:var(--surface)}
+.smap-card h2{font-family:var(--font-head);font-size:1.05rem;margin:0 8px 10px}
+.smap-card ul{list-style:none;margin:0;padding:0}
+.smap-card a{display:block;padding:10px 8px;border-radius:8px;color:var(--text2);text-decoration:none;font-size:.9rem}
+.smap-card a:hover{background:var(--accent-dim);color:var(--accent)}
+.smap-empty{color:var(--text2)}
+
+/* Terms, Privacy, Cookie policy, Community rules */
+.legal-wrap.legal-pro{max-width:1080px}
+.legal-pro .legal-h1{font-size:clamp(1.7rem,4.5vw,2.5rem);line-height:1.2}
+.legal-pro .legal-toc{padding:18px;border:1px solid var(--border);border-radius:16px;background:var(--surface)}
+.legal-pro .legal-toc a{display:block;padding:6px 0}
+.legal-pro .legal-body{max-width:72ch;line-height:1.8;overflow-wrap:anywhere}
+.legal-pro .legal-body h2{margin-top:36px;padding-top:20px;border-top:1px solid var(--border);scroll-margin-top:calc(var(--nav-h) + 16px)}
+.legal-pro .legal-table{overflow-wrap:normal}
+@media (min-width:1000px){
+  .legal-wrap.legal-pro:has(.legal-toc){display:grid;grid-template-columns:250px minmax(0,1fr);column-gap:40px;align-items:start}
+  .legal-pro:has(.legal-toc)>*{grid-column:1/-1}
+  .legal-pro>.legal-toc{grid-column:1;grid-row:span 2;position:sticky;top:calc(var(--nav-h) + 16px);max-height:calc(100vh - var(--nav-h) - 32px);overflow:auto}
+  .legal-pro:has(.legal-toc)>:is(.legal-body,.legal-note){grid-column:2}
+}
+
+/* Guide */
+.gd .gd-toc a{display:inline-block;min-height:40px;padding:9px 12px;border-radius:8px}
+.gd .gd-toc a:hover{background:var(--accent-dim);color:var(--accent)}
+.gd .gd-goals a{border-radius:16px;height:100%}
+.gd .gd-body section{scroll-margin-top:calc(var(--nav-h) + 16px)}
+.gd .gd-body h2{font-size:clamp(1.3rem,3vw,1.7rem)}
+@media (max-width:600px){.gd .gd-cta>*{flex:1 1 100%;justify-content:center;text-align:center}}
+
+/* Legal and guideline pages: hero, side contents, section cards */
+.legal-wrap.legal-pro { max-width: 1100px; }
+.legal-hero { padding: clamp(20px, 4vw, 40px); margin-bottom: 18px; border: 1px solid var(--border2); border-radius: 22px; background: radial-gradient(90% 140% at 100% 0%, var(--accent-dim), transparent 60%), var(--bg2); scroll-margin-top: calc(var(--nav-h) + 16px); }
+.legal-hero p { color: var(--text2); line-height: 1.6; margin: 6px 0; }
+.legal-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.legal-tabs a { padding: 8px 16px; border: 1px solid var(--border2); border-radius: 99px; color: var(--text); text-decoration: none; font-size: .86rem; }
+.legal-tabs a[aria-current="page"] { border-color: var(--accent); background: var(--accent-dim); color: var(--accent); }
+.legal-summary { padding: 18px 22px; margin-bottom: 18px; border: 1px solid var(--accent); border-radius: 18px; background: var(--bg2); }
+.legal-summary h2 { margin: 0 0 8px; font-size: 1.1rem; }
+.legal-summary ul { margin: 0; padding-left: 20px; line-height: 1.8; }
+.legal-summary p { margin: 8px 0 0; font-size: .8rem; color: var(--text2); }
+.legal-cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-items: start; }
+.legal-pro .legal-body { min-width: 0; overflow-wrap: anywhere; }
+.legal-sec { padding: clamp(16px, 3vw, 26px); margin: 0 0 14px; border: 1px solid var(--border); border-radius: 18px; background: var(--bg2); }
+.legal-pro .legal-sec h2 { margin: 0 0 12px; padding-top: 0; border-top: 0; font-size: clamp(1.05rem, 3.5vw, 1.25rem); scroll-margin-top: calc(var(--nav-h) + 36px); }
+.legal-sec > :last-child { margin-bottom: 0; }
+@media (min-width: 960px) {
+  .legal-cols { grid-template-columns: 260px minmax(0, 1fr); }
+  .legal-pro .legal-cols .legal-toc { position: sticky; top: calc(var(--nav-h) + 16px); max-height: calc(100vh - var(--nav-h) - 32px); overflow-y: auto; margin: 0; }
+  .legal-pro .legal-cols .legal-toc ol { columns: 1; grid-template-columns: 1fr; }
+  .legal-pro .legal-body { max-width: none; }
+}

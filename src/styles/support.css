@@ -1,0 +1,36 @@
+/* Support page. Selectors are prefixed to beat ".page-pad > section { padding: 0 }". */
+.page-pad.dn > section.dn-hero { position: relative; overflow: hidden; isolation: isolate; text-align: center; padding: clamp(32px, 7vw, 72px) clamp(18px, 5vw, 48px); margin-bottom: 28px; border: 1px solid var(--border2); border-radius: 26px; background: var(--bg2); }
+.dn-hero::before { content: ""; position: absolute; inset: -60%; z-index: -1; background: radial-gradient(circle at 30% 30%, rgba(168,124,245,.28), transparent 30%), radial-gradient(circle at 70% 65%, var(--accent-dim), transparent 34%); animation: dnDrift 14s ease-in-out infinite alternate; }
+.dn .dn-hero h1 { margin: 12px auto; max-width: 18ch; }
+.dn .dn-lead { margin-inline: auto; }
+.dn .dn-chips, .dn-cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.dn-cta { margin-top: 20px; }
+.dn-heart { display: inline-grid; place-items: center; width: 68px; height: 68px; border-radius: 50%; color: #a87cf5; background: rgba(168,124,245,.14); border: 1px solid rgba(168,124,245,.4); animation: dnBeat 1.8s ease-in-out infinite; }
+.dn-hero > * { animation: dnRise .6s both; }
+.dn-hero > h1 { animation-delay: .08s; } .dn-hero > p { animation-delay: .16s; } .dn-hero > ul { animation-delay: .24s; } .dn-hero > .dn-cta { animation-delay: .32s; }
+.dn-hero > .dn-heart { animation: dnBeat 1.8s ease-in-out infinite; }
+.dn .dn-box, .dn .dn-aside { padding: clamp(18px, 4vw, 30px); border: 1px solid var(--border2); border-radius: 22px; background: var(--bg2); }
+.dn .dn-box { border-color: rgba(168,124,245,.45); box-shadow: 0 24px 60px rgba(168,124,245,.12); scroll-margin-top: calc(var(--nav-h) + 16px); }
+.dn .amount-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.dn .amount-btn { display: flex; flex-direction: column; align-items: center; padding: 12px 4px; border-radius: 14px; transition: transform .18s, box-shadow .18s; }
+.dn .amount-btn small { font-size: .68rem; color: var(--text2); }
+.dn .amount-btn:hover { transform: translateY(-3px); }
+.dn .amount-btn.active { box-shadow: 0 0 0 2px var(--accent); }
+.dn-steps { list-style: none; padding: 0; margin: 28px 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); counter-reset: d; }
+.dn-steps li { counter-increment: d; padding: 18px; border: 1px solid var(--border); border-radius: 18px; background: var(--bg2); }
+.dn-steps li::before { content: counter(d); display: grid; place-items: center; width: 30px; height: 30px; margin-bottom: 10px; border-radius: 50%; border: 1px solid var(--accent); color: var(--accent); font-weight: 700; }
+.dn-steps b { display: block; } .dn-steps span { color: var(--text2); font-size: .9rem; }
+.dn .plan-card, .dn .dn-freecard, .dn .dn-uses li, .dn-steps li { transition: transform .22s, border-color .22s; }
+.dn .plan-card:hover, .dn .dn-freecard:hover, .dn-steps li:hover { transform: translateY(-5px); border-color: var(--accent); }
+.dn .dn-uses li:hover { transform: translateX(4px); }
+#free-ways { scroll-margin-top: calc(var(--nav-h) + 16px); }
+@keyframes dnDrift { to { transform: translate(8%, -6%) rotate(12deg); } }
+@keyframes dnBeat { 0%, 100% { transform: scale(1); } 15% { transform: scale(1.12); } 30% { transform: scale(1); } 45% { transform: scale(1.08); } }
+@keyframes dnRise { from { opacity: 0; transform: translateY(18px); } }
+/* Reveal on scroll where the browser supports it; elsewhere content is simply visible. */
+@supports (animation-timeline: view()) {
+  .dn-steps li, .dn .plan-card, .dn .dn-freecard { animation: dnRise linear both; animation-timeline: view(); animation-range: entry 0% entry 60%; }
+}
+@media (max-width: 800px) { .dn .dn-main { grid-template-columns: minmax(0, 1fr); } .dn .dn-main .dn-box { order: -1; } }
+@media (max-width: 420px) { .dn .amount-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } .dn-cta > * { width: 100%; justify-content: center; text-align: center; box-sizing: border-box; } }
+@media (prefers-reduced-motion: reduce) { .dn *, .dn *::before { animation: none !important; transition: none !important; } }

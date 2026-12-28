@@ -1,0 +1,18 @@
+.cmy { max-width: 1080px; margin-inline: auto; }
+.cmy-hero { padding: clamp(22px, 5vw, 52px); margin: 8px 0 24px; border: 1px solid var(--border2); border-radius: 22px; background: radial-gradient(90% 130% at 100% 0%, var(--accent-dim), transparent 60%), var(--bg2); }
+.cmy h1 { font-family: var(--font-head); font-size: clamp(1.9rem, 6vw, 3.2rem); line-height: 1.1; margin: 0 0 10px; }
+.cmy h2 { font-family: var(--font-head); font-size: clamp(1.2rem, 4vw, 1.5rem); margin: 32px 0 12px; }
+.cmy h3 { margin: 0 0 6px; font-size: 1.05rem; }
+.cmy p { color: var(--text2); line-height: 1.65; margin: 0 0 14px; }
+.cmy-cta { display: flex; flex-wrap: wrap; gap: 10px; }
+.cmy-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
+.cmy-card { display: flex; flex-direction: column; align-items: flex-start; padding: 20px; border: 1px solid var(--border); border-radius: 18px; background: var(--bg2); color: var(--text); text-decoration: none; }
+a.cmy-card:hover { border-color: var(--accent); }
+.cmy-ico { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 12px; margin-bottom: 12px; background: var(--accent-dim); color: var(--accent); }
+.cmy-wide { padding: 22px; border: 1px solid var(--accent); border-radius: 18px; background: var(--bg2); }
+.cmy-tag { font-size: .74rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--accent); }
+.cmy label { display: flex; gap: 10px; align-items: center; padding: 8px 0; cursor: pointer; }
+.cmy input { width: 18px; height: 18px; accent-color: var(--accent); flex: none; }
+.cmy pre { width: 100%; box-sizing: border-box; white-space: pre-wrap; overflow-wrap: anywhere; padding: 14px; margin: 0 0 12px; border-radius: 12px; background: var(--bg); font: .84rem/1.7 var(--font-mono); }
+.cmy a:focus-visible, .cmy button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+@media (max-width: 480px) { .cmy-cta > * { width: 100%; box-sizing: border-box; justify-content: center; text-align: center; } }

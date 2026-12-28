@@ -1,0 +1,12 @@
+.fan { margin: 0 0 34px; overflow: hidden; }
+.fan-layout { position: relative; z-index: 0; isolation: isolate; height: 32rem; touch-action: pan-y; }
+.fan-card { position: absolute; left: calc(50% - 7rem); top: 4.5rem; width: 14rem; height: 18.5rem; overflow: hidden; border-radius: 20px; background: #14161a; box-shadow: 0 20px 40px -20px rgba(0,0,0,.7); opacity: 0; transform-origin: 50% 100%; }
+.fan-art { position: absolute; inset: 0; background: #2a2d33 center / cover; }
+.fan-card b { position: absolute; left: 0; right: 0; bottom: 0; padding: 44px 14px 14px; background: linear-gradient(transparent, rgba(8,10,12,.94)); color: #fff; font-family: var(--font-head); font-size: 1rem; line-height: 1.3; }
+.fan-card:focus-visible { outline: 3px solid #e2763f; }
+.fan-nav { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 16px; }
+.fan-nav button { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: 50%; border: 1px solid var(--border2); background: var(--bg2); color: var(--text); cursor: pointer; }
+.fan-nav svg { width: 18px; height: 18px; }
+.fan-nav p { min-width: 12rem; margin: 0; text-align: center; font-weight: 700; font-size: .92rem; }
+.fan-nav small { display: block; font-weight: 400; color: var(--text3); }
+@media (max-width: 640px) { .fan-layout { height: 23rem; } .fan-card { left: calc(50% - 5.25rem); top: 3rem; width: 10.5rem; height: 14rem; } .fan-nav p { min-width: 0; flex: 1; } }

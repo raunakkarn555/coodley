@@ -1,0 +1,8 @@
+.enn { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 16px; margin: 0 0 24px; padding: 16px 18px; border: 1px solid var(--amber-border); border-radius: var(--radius-lg); background: linear-gradient(120deg, var(--amber-bg), var(--accent-dim)); text-align: left; }
+.enn-ico { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 14px; background: var(--accent-dim); color: var(--accent); }
+.enn-text { flex: 1 1 240px; min-width: 0; }
+.enn-text b { display: block; font-family: var(--font-head); font-size: 1.02rem; color: var(--text); }
+.enn-text p { margin: 4px 0 0; font-size: .88rem; line-height: 1.6; color: var(--text2); }
+.enn-text small { display: block; margin-top: 4px; font-size: .74rem; color: var(--text2); opacity: .8; }
+.enn .enn-btn { flex: none; text-align: center; justify-content: center; }
+@media (max-width: 560px) { .enn .enn-btn { width: 100%; } }
